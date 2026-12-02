@@ -19,7 +19,6 @@ export type Brief = {
   items: Item[]
   pending?: Item[]
   dropped?: Dropped[]
-  closed: string[]
   turn: number
   nextId: number
   seen?: string

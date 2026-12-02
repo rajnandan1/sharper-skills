@@ -2,8 +2,8 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Brief, Item } from '../types'
-import { EMPTY, SCHEMA, SYSTEM, applyOps, found, lastWords, merge, newLinks, normalize, openPrs, parseOps, prompt, setPrStates, summary, visible } from './brief'
-import type { Msg, PrState } from './brief'
+import { EMPTY, SCHEMA, SYSTEM, applyOps, found, lastWords, merge, newLinks, normalize, parseOps, prompt, summary, visible } from './brief'
+import type { Msg } from './brief'
 
 const brief = atom({ plugin: 'scribe', key: 'brief' } as const, EMPTY, { shape: 'brief-2' })
 const expanded = atom({ plugin: 'scribe', key: 'expanded' } as const, false)
@@ -13,17 +13,6 @@ const off = atom({ plugin: 'scribe', key: 'off' } as const, false)
 const COLOR = 'suggestion'
 
 const LABEL: Record<Item['kind'], string> = { pr: 'PR', ticket: 'ticket', decision: 'decided', fact: 'fact' }
-
-async function prState($: EngineInterface, url: string): Promise<PrState | undefined> {
-  const r = await $.process.run(['gh', 'pr', 'view', url, '--json', 'state,title'], { timeoutMs: 15000 }).catch(() => undefined)
-  if (r === undefined || r.exitCode !== 0) return undefined
-  try {
-    const { state, title } = JSON.parse(r.stdout) as { state: string; title: string }
-    return { url, state, title }
-  } catch {
-    return undefined
-  }
-}
 
 const transcripts = new Map<string, string>()
 
@@ -75,8 +64,7 @@ async function step($: EngineInterface): Promise<void> {
   const turn = held.turn + 1
   const links = await prLinks($).catch(() => [])
   const merged = merge(held, [...newLinks(held, links), ...found(msgs)], turn)
-  const states = await Promise.all(openPrs(merged).map(url => prState($, url)))
-  let next: Brief = setPrStates(merged, states.filter((s): s is PrState => s !== undefined))
+  let next: Brief = merged
   const r = await $.model.complete({
     model: 'haiku',
     system: SYSTEM,
@@ -86,17 +74,19 @@ async function step($: EngineInterface): Promise<void> {
     effort: 'low',
     timeoutMs: 30000,
   })
-  if (!r.isAnswered) $.ui.log(`scribe: the notes model gave no answer (${r.reason})`)
+  let isRead = false
+  if (!r.isAnswered) $.ui.log(`scribe: the notes model gave no answer (${r.reason}), so Scribe reads these messages again next time`)
   if (r.isAnswered) {
     const u = r.usage
     const input = u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0)
     const ops = parseOps(r.text)
-    if (ops.length === 0 && !/"ops"\s*:\s*\[\s*\]/.test(r.text)) $.ui.log('scribe: the notes model answer could not be read, so nothing changed')
+    isRead = ops.length > 0 || /"ops"\s*:\s*\[\s*\]/.test(r.text)
+    if (!isRead) $.ui.log('scribe: the notes model answer could not be read, so Scribe reads these messages again next time')
     next = applyOps(next, ops, turn)
     next = { ...next, spent: { calls: next.spent.calls + 1, input: next.spent.input + input, output: next.spent.output + u.output_tokens } }
   }
-  const last = msgs.at(-1)?.uuid ?? held.seen
-  const context = lastWords(msgs) ?? held.context
+  const last = isRead ? (msgs.at(-1)?.uuid ?? held.seen) : held.seen
+  const context = isRead ? (lastWords(msgs) ?? held.context) : held.context
   await update($, brief, () => ({ ...next, turn, ...(last === undefined ? {} : { seen: last }), ...(context === undefined ? {} : { context }) }), { lasts: 'transcript' })
 }
 
@@ -139,6 +129,8 @@ async function refresh($: EngineInterface): Promise<void> {
   }
 }
 
+const refreshSoon = ($: EngineInterface) => $.clock.after(0, () => void refresh($).catch(err => $.ui.log(`scribe: update failed: ${String(err)}`)))
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'scribe', description: 'Turn the Scribe panel on or off in every session', argumentHint: 'on | off' })
@@ -161,7 +153,7 @@ export const register: Register = on => {
   })
 
   on('turn.complete', ($, e, next) => {
-    if (e.agentId === undefined) $.clock.after(0, () => void refresh($).catch(err => $.ui.log(`scribe: update failed: ${String(err)}`)))
+    if (e.agentId === undefined) refreshSoon($)
     return next(e)
   })
 
@@ -190,8 +182,18 @@ export const register: Register = on => {
           ? null
           : rows.map(x => (
               <Box key={x.id} flexDirection="row">
-                <Text dimColor>{LABEL[x.kind].padEnd(8)}</Text>
-                {x.url === undefined ? <Text wrap="truncate-end">{x.text}</Text> : <Link href={x.url} label={x.text.slice(0, width)} />}
+                <Box flexShrink={0}>
+                  <Text dimColor>{LABEL[x.kind].padEnd(8)}</Text>
+                </Box>
+                <Box flexShrink={1}>
+                  {x.url === undefined ? (
+                    <Text wrap="wrap" maxLines={3}>
+                      {x.text}
+                    </Text>
+                  ) : (
+                    <Link href={x.url} label={x.text.slice(0, width)} />
+                  )}
+                </Box>
               </Box>
             ))}
         {!isMin && hidden > 0 ? <Button key="more" label={`+${hidden} more`} onPress={() => update($, expanded, () => true)} /> : null}
