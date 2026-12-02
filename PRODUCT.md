@@ -27,7 +27,7 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 - Install with the Vercel Labs `skills` CLI: `npx skills add rajnandan1/sharper-skills` (Node.js 22.20 or later).
 - Install in Claude Code as a plugin: `/plugin marketplace add rajnandan1/sharper-skills`, then `/plugin install sharper-skills@sharper-skills`.
 - Install by hand by copying skill folders into `~/.claude/skills/`, `~/.agents/skills/` or `~/.cursor/skills/`.
-- Start a skill by typing `/name` (Codex uses `$name`). `signal-first-plan` and `debugging-by-constraints` also start on their own.
+- Start a skill by typing `/name` (Codex uses `$name`). `signal-first-plan`, `debugging-by-constraints` and `leonardo` also start on their own.
 
 ## Capabilities and Constraints
 
@@ -40,7 +40,7 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 - `/debug-retro` runs after a debug session and turns each time the user had to step in into a lasting rule.
 - `/leonardo` does an open-ended task and tries to beat the plain agent's answer in a blind pick.
 - `/defend` writes an HTML report on what a session decided and changed, then quizzes the user and grades the answers.
-- MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.12.0.
+- MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.13.0.
 - The README is the source of truth for skill descriptions; the site must not contradict it.
 
 ## Brand Commitments

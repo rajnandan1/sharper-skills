@@ -1,13 +1,12 @@
 ---
 name: leonardo
-description: Runs only when the user asks for /leonardo by name. Do open-ended work, such as a name, a concept, copy or a design, by making many candidates apart, picking them blind against the plain answer, and redrafting the best. /leonardo <task>, or /leonardo alone for your last request.
+description: Do open-ended creative work, such as a product name, a concept, marketing copy or a design, by making many candidates apart, picking them blind against the plain answer, and redrafting the best. Use when the user types /leonardo, or asks for such work that has no single right answer and that they will ship or publish. A run starts at least 13 subagents, so skip small names inside code, edits and questions. /leonardo <task>, or /leonardo alone for your last request.
 argument-hint: "[task]"
-disable-model-invocation: true
 ---
 
 # /leonardo
 
-Do the user's open-ended task and beat the **default**: the answer the same agent gives to the bare task with no method. The task is the text the user typed after the skill's name. Claude Code adds that text at the end of this skill as an `ARGUMENTS:` line. If the user typed nothing after the name, the task is the user's most recent request in this conversation.
+Do the user's open-ended task and beat the **default**: the answer the same agent gives to the bare task with no method. The task is the text the user typed after the skill's name. Claude Code adds that text at the end of this skill as an `ARGUMENTS:` line. If the user typed nothing after the name, or you started this skill because the request matched its description, the task is the user's most recent request in this conversation.
 
 The method is creative selection: many candidates made apart, a blind pick against stated taste, the next version of each pick, and another blind pick. Making candidates is cheap. Picking is the hard part, so most of the care goes into the Taste in step 1 and the judges in step 3. The output of this skill is the finished work.
 
