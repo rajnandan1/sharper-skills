@@ -304,25 +304,25 @@ test('a PR that Haiku took off stays off when a later gh pr create output names 
   await ui.unmount()
 })
 
-test('the first turn after a load catches up on messages since the last update, once', async ($, on) => {
+test('Haiku removing a candidate drops it, so a merged PR that was only linked never shows', async ($, on) => {
   const clock = mock.clock(on)
   mock.store(on)
-  let calls = 0
-  on('turn.start', (_, e) => ({ turnId: e.turnId }))
-  on('session.messages', () => ({ value: MESSAGES }))
+  on('turn.complete', () => ({ text: '' }))
+  on('session.messages', () => ({ value: [{ role: 'assistant', text: 'PR https://github.com/acme/app/pull/9 is merged.', toolUses: [], uuid: 'a1' }] }))
   on('process.run', () => ({ value: run() }))
+  const prompts: string[] = []
   on('model.complete', (_, e) => {
-    calls++
-    return { value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }
+    prompts.push(e.prompt)
+    return { value: { isAnswered: true, text: JSON.stringify({ ops: candidates(e.prompt).map(id => ({ op: 'remove', id, kind: '', text: '', reason: 'merged' })) }), usage } }
   })
 
-  await $.turn.start({ text: 'next', turnId: 't1' })
+  await $.turn.complete(TURN)
   await clock.advance(1)
-  await $.turn.start({ text: 'again', turnId: 't2' })
+  await $.turn.complete(TURN)
   await clock.advance(1)
 
   const ui = await $.ui.mount(BAND)
-  expect((await ui.find({ type: 'Text', text: /Ship v0.1.0/ }))?.text).toBe('Ship v0.1.0 without a README.')
+  expect(await ui.find({ type: 'Link' })).toBe(undefined)
   await ui.unmount()
-  expect(calls).toBe(1)
+  expect(prompts[1]).toContain('Earlier dropped: merged')
 })

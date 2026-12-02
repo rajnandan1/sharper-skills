@@ -115,7 +115,7 @@ export function applyOps(b: Brief, ops: readonly Op[], turn: number): Brief {
       const { from: _from, snippet: _snippet, ...kept } = candidate
       items.push({ ...kept, seen: turn })
     }
-    if (o.op === 'drop' && candidate !== undefined) {
+    if ((o.op === 'drop' || o.op === 'remove') && candidate !== undefined) {
       pending = pending.filter(x => x !== candidate)
       forget(candidate, o.reason)
     }
@@ -157,7 +157,7 @@ Answer with JSON only: {"ops": [...]}, each op {"op", "id", "kind", "text", "rea
 
 Pull requests and tickets. A pattern finds every ticket ID and pull request link in the conversation and lists each new one under Candidates, with who mentioned it and the words around it. For each candidate, answer with its id:
 - keep: it matters to the person. The session works or worked on it, it is ongoing, blocked, waiting for review or needs their attention, or the person asked about it. Finished work from this session still matters, because the person may ask about it later. It does not matter whether the person or Claude mentioned it.
-- drop: it is only mentioned in passing, such as an example, a placeholder, a test value, a value being replaced, a version, an error code, data that the session analyses (a log, a transcript, a search result), or work from elsewhere that does not concern the person now. reason says why in a few words.
+- drop: it is only mentioned in passing, such as an example, a placeholder, a test value, a value being replaced, a version, an error code, a pull request that the conversation shows is merged or closed, data that the session analyses (a log, a transcript, a search result), or work from elsewhere that does not concern the person now. reason says why in a few words.
 A candidate with an earlier drop: drop it again unless the conversation now shows that it matters.
 To take one off the panel, use remove with its id:
 - a pull request when the conversation shows it was merged or closed, or the person says it does not matter.
