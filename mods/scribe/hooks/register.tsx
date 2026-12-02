@@ -2,8 +2,8 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Brief, Item } from '../types'
-import { EMPTY, SCHEMA, SYSTEM, applyOps, found, lastWords, merge, newLinks, normalize, openPrs, parseOps, prompt, setPrStates, summary, visible } from './brief'
-import type { Msg, PrState } from './brief'
+import { EMPTY, SCHEMA, SYSTEM, applyOps, found, lastWords, merge, newLinks, normalize, parseOps, prompt, summary, visible } from './brief'
+import type { Msg } from './brief'
 
 const brief = atom({ plugin: 'scribe', key: 'brief' } as const, EMPTY, { shape: 'brief-2' })
 const expanded = atom({ plugin: 'scribe', key: 'expanded' } as const, false)
@@ -13,17 +13,6 @@ const off = atom({ plugin: 'scribe', key: 'off' } as const, false)
 const COLOR = 'suggestion'
 
 const LABEL: Record<Item['kind'], string> = { pr: 'PR', ticket: 'ticket', decision: 'decided', fact: 'fact' }
-
-async function prState($: EngineInterface, url: string): Promise<PrState | undefined> {
-  const r = await $.process.run(['gh', 'pr', 'view', url, '--json', 'state,title'], { timeoutMs: 15000 }).catch(() => undefined)
-  if (r === undefined || r.exitCode !== 0) return undefined
-  try {
-    const { state, title } = JSON.parse(r.stdout) as { state: string; title: string }
-    return { url, state, title }
-  } catch {
-    return undefined
-  }
-}
 
 const transcripts = new Map<string, string>()
 
@@ -75,8 +64,7 @@ async function step($: EngineInterface): Promise<void> {
   const turn = held.turn + 1
   const links = await prLinks($).catch(() => [])
   const merged = merge(held, [...newLinks(held, links), ...found(msgs)], turn)
-  const states = await Promise.all(openPrs(merged).map(url => prState($, url)))
-  let next: Brief = setPrStates(merged, states.filter((s): s is PrState => s !== undefined))
+  let next: Brief = merged
   const r = await $.model.complete({
     model: 'haiku',
     system: SYSTEM,

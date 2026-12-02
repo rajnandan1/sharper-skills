@@ -8,8 +8,6 @@ export type Found = { kind: 'pr' | 'ticket'; key: string; url?: string; from: st
 
 export type Op = { op: 'add' | 'update' | 'remove' | 'keep' | 'drop'; id: string; kind: string; text: string; reason: string }
 
-export type PrState = { url: string; state: string; title: string }
-
 export const MAX_LINES = 8
 export const MAX_NOTES = 5
 // ken: caps; the busiest turn in 20 recorded sessions named 46 candidates, so raise MAX_PENDING if one names more
@@ -18,7 +16,7 @@ const MAX_PENDING = 60
 const MAX_ASK = 20
 const MAX_DROPPED = 50
 
-export const EMPTY: Brief = { items: [], pending: [], dropped: [], closed: [], turn: 0, nextId: 1, spent: { calls: 0, input: 0, output: 0 } }
+export const EMPTY: Brief = { items: [], pending: [], dropped: [], turn: 0, nextId: 1, spent: { calls: 0, input: 0, output: 0 } }
 
 const PR_URL = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+/g
 const LINEAR_URL = /https:\/\/linear\.app\/[\w-]+\/issue\/([A-Z][A-Z0-9]*-\d+)/g
@@ -70,7 +68,6 @@ export function merge(b: Brief, finds: readonly Found[], turn: number): Brief {
   let pending = [...(b.pending ?? [])]
   let nextId = b.nextId
   for (const f of finds) {
-    if (b.closed.includes(f.key)) continue
     const i = items.findIndex(x => x.kind === f.kind && x.key === f.key)
     const cur = items[i]
     if (cur !== undefined) {
@@ -79,7 +76,7 @@ export function merge(b: Brief, finds: readonly Found[], turn: number): Brief {
       continue
     }
     const waiting = pending.find(x => x.kind === f.kind && x.key === f.key)
-    if (f.isOpened) {
+    if (f.isOpened && !(b.dropped ?? []).some(d => d.key === f.key)) {
       pending = pending.filter(x => x !== waiting)
       items.push({ id: waiting?.id ?? `${f.kind}${nextId++}`, kind: f.kind, text: label(f), key: f.key, seen: turn, ...(f.url === undefined ? {} : { url: f.url }) })
       continue
@@ -95,21 +92,9 @@ export function merge(b: Brief, finds: readonly Found[], turn: number): Brief {
 
 export const newLinks = (b: Brief, urls: readonly string[]): Found[] =>
   urls
-    .filter(url => !b.closed.includes(url) && !b.items.some(x => x.key === url) && !(b.dropped ?? []).some(d => d.key === url))
+    .filter(url => !b.items.some(x => x.key === url) && !(b.dropped ?? []).some(d => d.key === url))
     .map(url => ({ kind: 'pr', key: url, url, from: 'Claude Code linked it to this session', snippet: '' }))
 
-export const openPrs = (b: Brief) => [...b.items, ...(b.pending ?? [])].filter(x => x.kind === 'pr' && x.url !== undefined).map(x => x.url as string)
-
-export function setPrStates(b: Brief, states: readonly PrState[]): Brief {
-  const gone = new Set(states.filter(s => s.state === 'MERGED' || s.state === 'CLOSED').map(s => s.url))
-  const titles = new Map(states.map(s => [s.url, s.title]))
-  const named = (x: Item) => {
-    const title = x.kind === 'pr' && x.url !== undefined ? titles.get(x.url) : undefined
-    return title ? { ...x, text: `${prLabel(x.url as string)} ${title}` } : x
-  }
-  const live = (x: Item) => !(x.url !== undefined && gone.has(x.url))
-  return { ...b, items: b.items.filter(live).map(named), pending: (b.pending ?? []).filter(live).map(named), closed: [...b.closed, ...gone] }
-}
 
 const newestFirst = (items: readonly Item[]) =>
   items.map((x, i) => ({ x, i })).sort((a, c) => c.x.seen - a.x.seen || c.i - a.i).map(({ x }) => x)
@@ -174,7 +159,9 @@ Pull requests and tickets. A pattern finds every ticket ID and pull request link
 - keep: it matters to the person. The session works or worked on it, it is ongoing, blocked, waiting for review or needs their attention, or the person asked about it. Finished work from this session still matters, because the person may ask about it later. It does not matter whether the person or Claude mentioned it.
 - drop: it is only mentioned in passing, such as an example, a placeholder, a test value, a value being replaced, a version, an error code, data that the session analyses (a log, a transcript, a search result), or work from elsewhere that does not concern the person now. reason says why in a few words.
 A candidate with an earlier drop: drop it again unless the conversation now shows that it matters.
-To take a ticket or pull request off the panel, use remove with its id only when the person says it does not matter or it was kept by mistake. Never remove one because its work is finished.
+To take one off the panel, use remove with its id:
+- a pull request when the conversation shows it was merged or closed, or the person says it does not matter.
+- a ticket only when the person says it does not matter or it was kept by mistake. Never remove a ticket because its work looks finished.
 Never use an id that is not listed. Never invent a ticket or pull request.
 
 Notes, kind "decision" or "fact":

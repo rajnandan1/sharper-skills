@@ -24,9 +24,9 @@ const candidates = (prompt: string) => [...(prompt.split('Candidates (keep or dr
 const verdict = (op: 'keep' | 'drop', reason = '') => (prompt: string) =>
   JSON.stringify({ ops: [...OPS.ops, ...candidates(prompt).map(id => ({ op, id, kind: '', text: '', reason }))] })
 
-const gh = (state: string): ProcessRunResult => ({
+const run = (stdout = ''): ProcessRunResult => ({
   exitCode: 0,
-  stdout: JSON.stringify({ state, title: 'Add the brief' }),
+  stdout,
   stderr: '',
   isStdoutTruncated: false,
   isStderrTruncated: false,
@@ -50,7 +50,7 @@ test('a turn that opens PRs and makes a decision shows them above the prompt', a
   on('fs.exists', () => ({ value: true }))
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: MESSAGES }))
-  on('process.run', (_, e) => ({ value: e.argv[0] === 'grep' ? { ...gh('OPEN'), stdout: GREP } : gh('OPEN') }))
+  on('process.run', (_, e) => ({ value: run(e.argv[0] === 'grep' ? GREP : '') }))
   on('model.complete', (_, e) => ({ value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }))
 
   await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't', reason: 'answer' })
@@ -64,21 +64,31 @@ test('a turn that opens PRs and makes a decision shows them above the prompt', a
   await ui.unmount()
 })
 
-test('a merged PR leaves the band', async ($, on) => {
+test('Haiku takes a PR off the panel once the conversation says it merged', async ($, on) => {
   mock.store(on)
   const clock = mock.clock(on)
+  let msgs = MESSAGES
   on('turn.complete', () => ({ text: '' }))
-  on('session.messages', () => ({ value: MESSAGES }))
-  on('process.run', () => ({ value: gh('MERGED') }))
-  on('model.complete', (_, e) => ({ value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }))
+  on('session.messages', () => ({ value: msgs }))
+  on('process.run', () => ({ value: run() }))
+  on('model.complete', (_, e) => {
+    const onPanel = [...(e.prompt.split('Pull requests and tickets on the panel:\n')[1] ?? '').matchAll(/^(pr\d+) \[pr\]/gm)].map(m => m[1] ?? '')
+    const ops = e.prompt.includes('is merged') ? onPanel.map(id => ({ op: 'remove', id, kind: '', text: '', reason: 'merged' })) : []
+    return { value: { isAnswered: true, text: JSON.stringify({ ops }), usage } }
+  })
 
   await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't', reason: 'answer' })
   await clock.advance(1)
+  const before = await $.ui.mount(BAND)
+  expect((await before.find({ type: 'Link', text: /#42/ }))?.props.href).toBe(PR)
+  await before.unmount()
 
-  const ui = await $.ui.mount(BAND)
-  expect(await ui.find({ type: 'Link' })).toBe(undefined)
-  expect((await ui.find({ type: 'Text', text: /APP-123/ }))?.text).toBe('APP-123')
-  await ui.unmount()
+  msgs = [{ role: 'user', text: 'PR 42 is merged.', toolUses: [], uuid: 'u2' }]
+  await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't', reason: 'answer' })
+  await clock.advance(1)
+  const after = await $.ui.mount(BAND)
+  expect(await after.find({ type: 'Link' })).toBe(undefined)
+  await after.unmount()
 })
 
 test('an empty brief leaves the band to the engine', async ($, on) => {
@@ -97,7 +107,7 @@ test('four PRs fold to three, and the band opens and folds back', async ($, on) 
   const urls = [1, 2, 3, 4].map(n => `https://github.com/acme/app/pull/${n}`)
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: [{ role: 'user', text: urls.join(' '), toolUses: [], uuid: 'u1' }] }))
-  on('process.run', () => ({ value: gh('OPEN') }))
+  on('process.run', () => ({ value: run() }))
   on('model.complete', (_, e) => ({ value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }))
 
   await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't', reason: 'answer' })
@@ -120,7 +130,7 @@ function stubTurn(on: Parameters<typeof mock.store>[0]): { calls: number } {
   const seen = { calls: 0 }
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: MESSAGES }))
-  on('process.run', () => ({ value: gh('OPEN') }))
+  on('process.run', () => ({ value: run() }))
   on('model.complete', (_, e) => {
     seen.calls++
     return { value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }
@@ -194,7 +204,7 @@ test('a candidate stays off the panel until Haiku keeps it, and a verdict on an 
   let answer = (_: string) => JSON.stringify({ ops: [{ op: 'keep', id: 'ticket99', kind: '', text: '', reason: '' }] })
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: [{ role: 'user', text: 'Pick up APP-123 next.', toolUses: [], uuid: 'u1' }] }))
-  on('process.run', () => ({ value: gh('OPEN') }))
+  on('process.run', () => ({ value: run() }))
   on('model.complete', (_, e) => ({ value: { isAnswered: true, text: answer(e.prompt), usage } }))
 
   await $.turn.complete(TURN)
@@ -217,7 +227,7 @@ test('a dropped candidate stays off, and a later mention shows Haiku the earlier
   const prompts: string[] = []
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: [{ role: 'assistant', text: 'I renamed the fixture to APP-123.', toolUses: [], uuid: 'a1' }] }))
-  on('process.run', () => ({ value: gh('OPEN') }))
+  on('process.run', () => ({ value: run() }))
   on('model.complete', (_, e) => {
     prompts.push(e.prompt)
     return { value: { isAnswered: true, text: verdict('drop', 'a test value')(e.prompt), usage } }
@@ -250,7 +260,7 @@ test('a failed notes call reads the same messages again at the next update', asy
     asked.push('after' in e && e.after !== undefined ? e.after : 'last')
     return { value: [{ role: 'user', text: 'We will ship on Friday.', toolUses: [], uuid: 'u1' }] }
   })
-  on('process.run', () => ({ value: gh('OPEN') }))
+  on('process.run', () => ({ value: run() }))
   on('model.complete', () => ({
     value: isUp ? { isAnswered: true, text: '{"ops":[]}', usage } : { isAnswered: false, reason: 'aborted', usage },
   }))
@@ -265,4 +275,31 @@ test('a failed notes call reads the same messages again at the next update', asy
 
   expect(asked).toEqual(['last', 'last', 'u1'])
   expect(logs[0]).toContain('reads these messages again')
+})
+
+test('a PR that Haiku took off stays off when a later gh pr create output names it again', async ($, on) => {
+  mock.store(on)
+  const clock = mock.clock(on)
+  let msgs = MESSAGES
+  on('turn.complete', () => ({ text: '' }))
+  on('session.messages', () => ({ value: msgs }))
+  on('process.run', () => ({ value: run() }))
+  on('model.complete', (_, e) => {
+    const onPanel = [...(e.prompt.split('Pull requests and tickets on the panel:\n')[1] ?? '').matchAll(/^(pr\d+) \[pr\]/gm)].map(m => m[1] ?? '')
+    const ops = e.prompt.includes('is merged') ? onPanel.map(id => ({ op: 'remove', id, kind: '', text: '', reason: 'merged' })) : []
+    return { value: { isAnswered: true, text: JSON.stringify({ ops }), usage } }
+  })
+
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+  msgs = [{ role: 'user', text: 'PR 42 is merged.', toolUses: [], uuid: 'u2' }]
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+  msgs = [{ role: 'assistant', text: 'Listed the PRs.', toolUses: [{ tool_use_id: 't2', tool: 'Bash', input: { command: 'gh pr create --help; gh pr list' }, text: PR }], uuid: 'a2' }]
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+
+  const ui = await $.ui.mount(BAND)
+  expect(await ui.find({ type: 'Link' })).toBe(undefined)
+  await ui.unmount()
 })

@@ -8,10 +8,5 @@
   },
   "license": "MIT",
   "repository": "https://github.com/rajnandan1/sharper-skills",
-  "network": {
-    "hosts": [
-      "api.github.com"
-    ]
-  },
   "types": "./types/index.d.ts"
 }
