@@ -109,7 +109,7 @@ components:
 
 ## Overview
 
-This is the design system of the sharper-skills landing page, `site/index.html`. Source files: styles in `site/styles.css`, raster plates (the paper sheet, the pencil, the paper texture, the logo and `scribe-panel.webp`, a made-up Scribe panel rendered from an HTML mock) in `site/assets/plates/`, fonts in `site/assets/fonts/`, brand files and rules in `brand/` and `brand/GUIDELINES.md`. "The approved comp" means the mock the user approved, `.impeccable/mocks/decision/model-pick.png`; "comp units" are pixels of that 1536 px wide mock, set as `--u: 100vw / 1536`. A "plate" is a raster image the page places as a whole.
+This is the design system of the sharper-skills landing page, `site/index.html`. Source files: styles in `site/styles.css`, raster plates (the paper sheet, the pencil, the paper texture, the logo and the Scribe picture) in `site/assets/plates/`, fonts in `site/assets/fonts/`, brand files and rules in `brand/` and `brand/GUIDELINES.md`. "The approved comp" means the mock the user approved, `.impeccable/mocks/decision/model-pick.png`; "comp units" are pixels of that 1536 px wide mock, set as `--u: 100vw / 1536`. A "plate" is a raster image the page places as a whole. The Scribe picture, `scribe-panel.webp`, shows the panel of Scribe, the Claude Code mod in this repo, in a dark terminal under the Scribe paragraph; its content is made up. It is the one dark area on the page, and it is allowed because it is a plate that shows the product, not a box around page content.
 
 
 **Creative North Star: "The Editor's Proof"**
