@@ -296,7 +296,7 @@ test('a PR that Haiku took off stays off when a later gh pr create output names 
   msgs = [{ role: 'user', text: 'PR 42 is merged.', toolUses: [], uuid: 'u2' }]
   await $.turn.complete(TURN)
   await clock.advance(1)
-  msgs = [{ role: 'assistant', text: 'Listed the PRs.', toolUses: [{ tool_use_id: 't2', tool: 'Bash', input: { command: 'gh pr create --help; gh pr list' }, text: PR }], uuid: 'a2' }]
+  msgs = [{ role: 'assistant', text: 'Listed the PRs.', toolUses: [{ tool_use_id: 't2', tool: 'Bash', input: { command: 'gh pr create --fill' }, text: PR }], uuid: 'a2' }]
   await $.turn.complete(TURN)
   await clock.advance(1)
 
@@ -332,4 +332,69 @@ test('a PR that Scribe 0.1.0 saw merged stays off after the upgrade', () => {
   const old = normalize({ items: [], closed: [PR], turn: 3, nextId: 4, spent: { calls: 0, input: 0, output: 0 } })
   expect(old.dropped?.map(d => d.key)).toEqual([PR])
   expect(newLinks(old, [PR])).toEqual([])
+})
+
+test('a broken answer that still contains "ops":[] reads the same messages again', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  const asked: string[] = []
+  let answer = '{"ops":[],"extra":}'
+  on('turn.complete', () => ({ text: '' }))
+  on('session.messages', (_, e) => {
+    asked.push('after' in e && e.after !== undefined ? e.after : 'last')
+    return { value: [{ role: 'user', text: 'We will ship on Friday.', toolUses: [], uuid: 'u1' }] }
+  })
+  on('process.run', () => ({ value: run() }))
+  on('model.complete', () => ({ value: { isAnswered: true, text: answer, usage } }))
+
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+  answer = '{"ops":[]}'
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+
+  expect(asked).toEqual(['last', 'last', 'u1'])
+})
+
+test('gh pr create --help does not put the PR links it prints on the panel without Haiku', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  on('turn.complete', () => ({ text: '' }))
+  on('session.messages', () => ({
+    value: [{ role: 'assistant', text: 'Checked.', toolUses: [{ tool_use_id: 't9', tool: 'Bash', input: { command: 'gh pr create --help; gh pr list' }, text: PR }], uuid: 'a9' }],
+  }))
+  on('process.run', () => ({ value: run() }))
+  on('model.complete', () => ({ value: { isAnswered: true, text: '{"ops":[]}', usage } }))
+
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+
+  const ui = await $.ui.mount(BAND)
+  expect(await ui.find({ type: 'Link' })).toBe(undefined)
+  await ui.unmount()
+})
+
+test('/scribe off in another session stops an update that already began, before it calls Haiku', async ($, on) => {
+  const clock = mock.clock(on)
+  let isOff = false
+  let calls = 0
+  on('store.get', (_, e) => ({ value: e.key === 'off' ? isOff : undefined }))
+  on('store.set', () => ({ value: undefined }))
+  on('turn.complete', () => ({ text: '' }))
+  on('session.messages', () => {
+    isOff = true
+    return { value: MESSAGES }
+  })
+  on('process.run', () => ({ value: run() }))
+  on('model.complete', () => {
+    calls++
+    return { value: { isAnswered: true, text: '{"ops":[]}', usage } }
+  })
+
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+
+  expect(calls).toBe(0)
 })

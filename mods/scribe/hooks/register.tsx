@@ -65,6 +65,7 @@ async function step($: EngineInterface): Promise<void> {
   const links = await prLinks($).catch(() => [])
   const merged = merge(held, [...newLinks(held, links), ...found(msgs)], turn)
   let next: Brief = merged
+  if ((await $.store.get('off')) === true) return
   const r = await $.model.complete({
     model: 'haiku',
     system: SYSTEM,
@@ -80,9 +81,9 @@ async function step($: EngineInterface): Promise<void> {
     const u = r.usage
     const input = u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0)
     const ops = parseOps(r.text)
-    isRead = ops.length > 0 || /"ops"\s*:\s*\[\s*\]/.test(r.text)
+    isRead = ops !== undefined
     if (!isRead) $.ui.log('scribe: the notes model answer could not be read, so Scribe reads these messages again next time')
-    next = applyOps(next, ops, turn)
+    next = applyOps(next, ops ?? [], turn)
     next = { ...next, spent: { calls: next.spent.calls + 1, input: next.spent.input + input, output: next.spent.output + u.output_tokens } }
   }
   const last = isRead ? (msgs.at(-1)?.uuid ?? held.seen) : held.seen
