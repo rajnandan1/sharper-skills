@@ -142,7 +142,7 @@ To install Scribe, run these two commands, one after the other, at the prompt of
 /plugin install scribe@sharper-skills
 ```
 
-The first command adds this repo's marketplace, the list of plugins in the repo. If you already added it to install the skills, skip it. The second command installs Scribe and asks you to pick a scope: user, project or local. Scribe starts in that session at once. Under the user scope, listed first, it also runs in every session you start after that. Installing Scribe does not install the skills, and the `sharper-skills` plugin does not include Scribe. To remove it, run `claude plugin uninstall scribe` from a shell.
+The first command adds this repo's marketplace, the list of plugins in the repo. If you already added it to install the skills, skip it. The second command installs Scribe and asks you to pick a scope. The user scope turns Scribe on for you in every project. The project scope turns it on for everyone who works in the current project, through its `.claude/settings.json` file. The local scope turns it on only for you, only in the current project. Scribe starts at once in the session where you ran the commands. Installing Scribe does not install the skills, and the `sharper-skills` plugin does not include Scribe. To remove it, run `claude plugin uninstall scribe` from a shell.
 
 ## Sources
 
