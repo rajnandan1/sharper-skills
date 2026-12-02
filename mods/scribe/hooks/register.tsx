@@ -82,7 +82,7 @@ async function step($: EngineInterface): Promise<void> {
     system: SYSTEM,
     prompt: prompt(next, msgs),
     schema: SCHEMA,
-    maxTokens: 1024,
+    maxTokens: 2048,
     effort: 'low',
     timeoutMs: 30000,
   })

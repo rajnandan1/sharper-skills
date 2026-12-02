@@ -7,12 +7,18 @@ export type Item = {
   key?: string
   url?: string
   seen: number
+  from?: string
+  snippet?: string
 }
+
+export type Dropped = { key: string; reason: string; turn: number }
 
 export type Spent = { calls: number; input: number; output: number }
 
 export type Brief = {
   items: Item[]
+  pending?: Item[]
+  dropped?: Dropped[]
   closed: string[]
   turn: number
   nextId: number

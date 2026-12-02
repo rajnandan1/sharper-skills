@@ -19,6 +19,11 @@ const GREP = `{"type":"pr-link","sessionId":"s1","prNumber":43,"prUrl":"${LINKED
 
 const OPS = { ops: [{ op: 'add', id: '', kind: 'decision', text: 'Ship v0.1.0 without a README.', reason: '' }] }
 
+const candidates = (prompt: string) => [...(prompt.split('Candidates (keep or drop each):\n')[1] ?? '').matchAll(/^(\w+) \[(?:pr|ticket)\]/gm)].map(m => m[1] ?? '')
+
+const verdict = (op: 'keep' | 'drop', reason = '') => (prompt: string) =>
+  JSON.stringify({ ops: [...OPS.ops, ...candidates(prompt).map(id => ({ op, id, kind: '', text: '', reason }))] })
+
 const gh = (state: string): ProcessRunResult => ({
   exitCode: 0,
   stdout: JSON.stringify({ state, title: 'Add the brief' }),
@@ -46,9 +51,7 @@ test('a turn that opens PRs and makes a decision shows them above the prompt', a
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: MESSAGES }))
   on('process.run', (_, e) => ({ value: e.argv[0] === 'grep' ? { ...gh('OPEN'), stdout: GREP } : gh('OPEN') }))
-  on('model.complete', () => ({
-    value: { isAnswered: true, text: JSON.stringify(OPS), usage },
-  }))
+  on('model.complete', (_, e) => ({ value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }))
 
   await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't', reason: 'answer' })
   await clock.advance(1)
@@ -67,7 +70,7 @@ test('a merged PR leaves the band', async ($, on) => {
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: MESSAGES }))
   on('process.run', () => ({ value: gh('MERGED') }))
-  on('model.complete', () => ({ value: { isAnswered: true, text: '{"ops":[]}', usage } }))
+  on('model.complete', (_, e) => ({ value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }))
 
   await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't', reason: 'answer' })
   await clock.advance(1)
@@ -95,7 +98,7 @@ test('four PRs fold to three, and the band opens and folds back', async ($, on) 
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: [{ role: 'user', text: urls.join(' '), toolUses: [], uuid: 'u1' }] }))
   on('process.run', () => ({ value: gh('OPEN') }))
-  on('model.complete', () => ({ value: { isAnswered: true, text: '{"ops":[]}', usage } }))
+  on('model.complete', (_, e) => ({ value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }))
 
   await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't', reason: 'answer' })
   await clock.advance(1)
@@ -118,9 +121,9 @@ function stubTurn(on: Parameters<typeof mock.store>[0]): { calls: number } {
   on('turn.complete', () => ({ text: '' }))
   on('session.messages', () => ({ value: MESSAGES }))
   on('process.run', () => ({ value: gh('OPEN') }))
-  on('model.complete', () => {
+  on('model.complete', (_, e) => {
     seen.calls++
-    return { value: { isAnswered: true, text: JSON.stringify(OPS), usage } }
+    return { value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }
   })
   return seen
 }
@@ -185,24 +188,49 @@ test('session start registers /scribe', async ($, on) => {
   expect(names).toEqual(['scribe'])
 })
 
-test('a ticket ID that only Claude or the compaction summary mentions stays off the panel', async ($, on) => {
+test('a candidate stays off the panel until Haiku keeps it, and a verdict on an unknown id changes nothing', async ($, on) => {
   const clock = mock.clock(on)
   mock.store(on)
+  let answer = (_: string) => JSON.stringify({ ops: [{ op: 'keep', id: 'ticket99', kind: '', text: '', reason: '' }] })
   on('turn.complete', () => ({ text: '' }))
-  on('session.messages', () => ({
-    value: [
-      { role: 'user', text: 'This session is being continued from a previous conversation. Earlier work: OLD-7.', toolUses: [], uuid: 'u0' },
-      { role: 'user', text: 'Rename the mod.', toolUses: [], uuid: 'u1' },
-      { role: 'assistant', text: 'Done. I replaced the real ID with APP-123 in the tests.', toolUses: [], uuid: 'a1' },
-    ],
-  }))
+  on('session.messages', () => ({ value: [{ role: 'user', text: 'Pick up APP-123 next.', toolUses: [], uuid: 'u1' }] }))
   on('process.run', () => ({ value: gh('OPEN') }))
-  on('model.complete', () => ({ value: { isAnswered: true, text: JSON.stringify(OPS), usage } }))
+  on('model.complete', (_, e) => ({ value: { isAnswered: true, text: answer(e.prompt), usage } }))
+
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+  const before = await $.ui.mount(BAND)
+  expect(await before.find({ type: 'Text', text: /APP-123/ })).toBe(undefined)
+  await before.unmount()
+
+  answer = verdict('keep')
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+  const after = await $.ui.mount(BAND)
+  expect((await after.find({ type: 'Text', text: /APP-123/ }))?.text).toBe('APP-123')
+  await after.unmount()
+})
+
+test('a dropped candidate stays off, and a later mention shows Haiku the earlier reason', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  const prompts: string[] = []
+  on('turn.complete', () => ({ text: '' }))
+  on('session.messages', () => ({ value: [{ role: 'assistant', text: 'I renamed the fixture to APP-123.', toolUses: [], uuid: 'a1' }] }))
+  on('process.run', () => ({ value: gh('OPEN') }))
+  on('model.complete', (_, e) => {
+    prompts.push(e.prompt)
+    return { value: { isAnswered: true, text: verdict('drop', 'a test value')(e.prompt), usage } }
+  })
+
+  await $.turn.complete(TURN)
+  await clock.advance(1)
   await $.turn.complete(TURN)
   await clock.advance(1)
 
   const ui = await $.ui.mount(BAND)
-  expect(await ui.find({ type: 'Text', text: /APP-123|OLD-7/ })).toBe(undefined)
-  expect((await ui.find({ type: 'Text', text: /Ship v0.1.0/ }))?.text).toBe('Ship v0.1.0 without a README.')
+  expect(await ui.find({ type: 'Text', text: /APP-123/ })).toBe(undefined)
   await ui.unmount()
+  expect(prompts[0]).toContain('Claude wrote: "I renamed the fixture to APP-123."')
+  expect(prompts[1]).toContain('Earlier dropped: a test value')
 })

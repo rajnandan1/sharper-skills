@@ -96,34 +96,37 @@ mkdir -p "$store" && mv -n .claude/debug-layers.md "$store/debug-layers.md"
 
 ## Scribe mod for Claude Code
 
-Scribe keeps a short panel above the Claude Code prompt: a box with a rounded border and the title Scribe. The panel lists the session's open pull requests, its tickets, and the decisions and key facts you would need after a break. Scribe calls the decisions and facts notes. Each line starts with a label: `PR`, `ticket`, `decided` or `fact`. Scribe removes a pull request when GitHub says it is merged or closed, and it removes a decision when a later decision replaces it. The panel shows at most 8 lines, and a `+N more` button shows the rest.
+Scribe keeps a short panel above the Claude Code prompt: a box with a rounded border and the title Scribe. The panel lists the pull requests and tickets that matter to you in the session, and the decisions and key facts you would need after a break. Scribe calls the decisions and facts notes. Each line starts with a label: `PR`, `ticket`, `decided` or `fact`. Scribe removes a pull request when GitHub says it is merged or closed, and it removes a decision when a later decision replaces it. Folded, the panel shows at most 8 lines, 11 with its border and title. A `+N more` button opens it to every line, with no height limit.
 
-Scribe sends part of your conversation to Haiku, Anthropic's smallest Claude model, so a key or token that a tool printed into the conversation can reach it. Each update sends up to 12,000 characters, through your own Claude Code login, to the same provider as your session.
+Scribe sends part of your conversation to Haiku, Anthropic's smallest Claude model, so a key or token that a tool printed into the conversation can reach it. Each update sends up to 12,000 characters of the conversation, plus a short quote around each new ticket ID or pull request link, through your own Claude Code login, to the same provider as your session.
 
 Scribe updates each time Claude finishes a reply in the main conversation. Replies of subagents do not count, and your prompt does not wait for the update:
 
 1. It reads the messages since its last update.
-2. It finds pull request links by pattern. It finds a ticket ID, such as `ABC-123`, when you type it, when a Linear link names it, or when a Linear tool call names it, and it skips look-alikes such as `UTF-8`. A ticket ID that only Claude mentions does not count. Claude Code also writes a line to the session's transcript file, the `.jsonl` file under `~/.claude/projects/`, each time the session opens a pull request, and Scribe reads those lines too.
+2. It finds every pull request link and ticket ID, such as `ABC-123`, by pattern, in what you type, in what Claude writes and in Claude's tool calls. It skips look-alikes such as `UTF-8`. Claude Code also writes a line to the session's transcript file, the `.jsonl` file under `~/.claude/projects/`, each time the session opens a pull request. Scribe reads those lines too, and a pull request that the session opened goes on the panel at once, without step 4.
 3. It checks each pull request with the GitHub CLI, `gh pr view`, to get its state and title. `gh` must be installed and signed in.
-4. It sends up to 12,000 characters of the new conversation to Haiku. Haiku answers with the notes to add, change or remove. Scribe keeps at most 5 notes.
+4. It sends up to 12,000 characters of the new conversation to Haiku, with the words around each new ticket ID and each pull request link from step 2 that the session did not open. Haiku keeps the ones that matter to you, such as the ticket you work on or a pull request that waits for review, whether you or Claude mentioned it. It drops the ones mentioned in passing, such as an example or a test value. Haiku cannot add a ticket or pull request that step 2 did not find. Haiku also answers with the notes to add, change or remove, and Scribe keeps at most 5 notes.
 
 Mods are an early-access part of Claude Code. Claude Code's own reference for mods says their interface "may change between releases without notice", so a Claude Code update can break Scribe. Scribe has been tested only in the terminal.
 
 Cost:
 
-- Scribe calls Haiku once per reply, even when nothing changed. The first update of a session reads up to the last 60 messages, and later updates read only the new ones. In one live session on 2026-12-02, the first update used 6,106 input tokens and 324 output tokens.
+- Scribe calls Haiku once per reply, even when nothing changed. The first update of a session reads up to the last 60 messages, and later updates read only the new ones. In one live session on 2026-12-02, the first update used 6,106 input tokens and 324 output tokens, with a version of Scribe that did not yet send the words around ticket IDs and pull request links.
 - The 3-session replay fed the 86 replies of 3 past sessions to Scribe's code one at a time. The median call cost $0.0011 by Claude Code's own cost report. The replay ran each call through `claude -p`, Claude Code's non-interactive mode, which adds about 3,300 tokens of its own to each call, so the same call inside a session costs less than that median.
+- The candidate replay ran the current step 4, which also sends the words around ticket IDs and pull request links, on 3 past sessions on 2026-12-02. Two of them were also in the 3-session replay. It ran each session 3 times, so their 36 replies made 108 calls, and the median call cost $0.0013, measured the same way.
 
 Replay results:
 
-- The 18-session replay ran Scribe's step 2 on 18 past sessions of this repo's author. While those sessions ran, the author opened 37 pull requests that the 18 transcripts mention, some of them from other sessions. Scribe found 35. It missed 2, both opened from another session and only mentioned in these.
+- The 18-session replay ran Scribe's step 2 on 18 past sessions of this repo's author. While those sessions ran, the author opened 37 pull requests that the 18 transcripts mention, some of them from other sessions. Step 2 found 35 of them. It missed 2, both opened from another session and only mentioned in these. A pull request that step 2 finds, but that the session did not open itself, reaches the panel only when Haiku keeps it in step 4.
 - For the 3 sessions of the 3-session replay, Claude read each transcript and listed 22 decisions the author made. The panel holds at most 5 notes at a time, so a note can leave when a newer one comes in. Across the 3 sessions, 15 of the 22 decisions appeared on the panel at some point, and 14 were still on the panel when their session ended. The same 3 sessions were used to tune the instructions Scribe sends to Haiku, so on new sessions the result is likely lower.
+- In all 9 runs of the candidate replay, Haiku kept the 4 tickets that the author worked on in those sessions, and it dropped the 2 ticket IDs that were only test values. In all 3 runs of one session, Haiku also kept 1 ticket that the session used only as test data. The instructions Scribe sends to Haiku were changed once after a first run on the same 3 sessions, so on new sessions the result is likely lower.
 
 Limits:
 
-- Tickets never leave the list. The panel shows the 2 newest tickets, and the older ones fold under `+N more`.
+- Scribe cannot see whether a ticket is done, so it never removes a ticket for being done. Haiku removes a ticket only when the conversation shows that it no longer matters to you, such as when you say so. The panel shows the 2 newest tickets, and the older ones fold under `+N more`.
+- If Haiku does not answer, new tickets and pull requests wait off the panel until the next update. A pull request that the session opened shows anyway.
 - During a long reply, the panel still shows the state after the previous reply.
-- Haiku can record a guess as a decision, or remove a note that still matters. Nothing checks its answer, and you cannot edit a note.
+- Haiku can keep a ticket or pull request that does not matter to you, or drop one that does. It can also record a guess as a decision, or remove a note that still matters. Nothing checks its answers, and you cannot edit the panel.
 - Scribe cuts each note at 140 characters.
 - If `gh` is signed out or offline, the check for merged or closed pull requests fails without a message, and a merged pull request stays on the panel.
 
