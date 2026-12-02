@@ -23,6 +23,6 @@ export type Brief = {
 
 declare module 'claude-code' {
   interface PluginState {
-    scribe: { brief: Brief; expanded: boolean; minimised: boolean; off: boolean }
+    scribe: { brief: Shaped<Brief>; expanded: boolean; minimised: boolean; off: boolean }
   }
 }

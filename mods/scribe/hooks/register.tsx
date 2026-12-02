@@ -5,7 +5,7 @@ import type { Brief, Item } from '../types'
 import { EMPTY, SCHEMA, SYSTEM, applyOps, found, lastWords, merge, newLinks, normalize, openPrs, parseOps, prompt, setPrStates, summary, visible } from './brief'
 import type { Msg, PrState } from './brief'
 
-const brief = atom({ plugin: 'scribe', key: 'brief' } as const, EMPTY)
+const brief = atom({ plugin: 'scribe', key: 'brief' } as const, EMPTY, { shape: 'brief-2' })
 const expanded = atom({ plugin: 'scribe', key: 'expanded' } as const, false)
 const minimised = atom({ plugin: 'scribe', key: 'minimised' } as const, false)
 const off = atom({ plugin: 'scribe', key: 'off' } as const, false)

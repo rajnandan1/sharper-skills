@@ -22,6 +22,8 @@ const TICKET_ID = /\b[A-Z][A-Z0-9]{1,9}-\d{1,6}\b/g
 const NOT_TICKET = /^(UTF|ISO|SHA|RFC|HTTP|HTTPS|TLS|SSL|AES|RSA|GPT|UTC|GMT|ES|MD|MCP|API|CVE|CWE|ADR|IPV|PR|COVID)-/
 // Code Mode wraps every Poll result in a nonce preamble and event tags that carry no content.
 const NOISE = /<system-reminder>[\s\S]*?<\/system-reminder>|<system>[\s\S]*?<\/system>|<\/?event\b[^>]*>/g
+// Claude Code hands plugins the compaction summary as a user message, and it repeats IDs the person never typed.
+const SUMMARY = /^This session is being continued from a previous conversation/
 
 const RANK: Record<Kind, number> = { pr: 0, ticket: 1, decision: 2, fact: 3 }
 const QUOTA: Record<Kind, number> = { pr: 3, ticket: 2, decision: MAX_NOTES, fact: MAX_NOTES }
@@ -30,20 +32,20 @@ export const isNote = (x: Item) => x.kind === 'decision' || x.kind === 'fact'
 
 const prsIn = (s: string): Found[] => (s.match(PR_URL) ?? []).map(url => ({ kind: 'pr', key: url, url }))
 
-const ticketsIn = (s: string): Found[] => [
-  ...[...s.matchAll(LINEAR_URL)].map((m): Found => ({ kind: 'ticket', key: m[1] ?? m[0], url: m[0] })),
-  ...(s.match(TICKET_ID) ?? []).filter(id => !NOT_TICKET.test(id)).map((id): Found => ({ kind: 'ticket', key: id })),
-]
+const linearIn = (s: string): Found[] => [...s.matchAll(LINEAR_URL)].map(m => ({ kind: 'ticket', key: m[1] ?? m[0], url: m[0] }))
+
+const idsIn = (s: string): Found[] => (s.match(TICKET_ID) ?? []).filter(id => !NOT_TICKET.test(id)).map(id => ({ kind: 'ticket', key: id }))
 
 export function found(msgs: readonly Msg[]): Found[] {
   const out: Found[] = []
   for (const m of msgs) {
     const text = m.text.replace(NOISE, '')
-    out.push(...prsIn(text), ...ticketsIn(text))
+    const isTyped = m.role === 'user' && !SUMMARY.test(text.trimStart())
+    out.push(...prsIn(text), ...linearIn(text), ...(isTyped ? idsIn(text) : []))
     for (const t of m.toolUses) {
       const input = JSON.stringify(t.input)
       if (input.includes('gh pr create')) out.push(...prsIn(t.text ?? ''))
-      if (/linear/i.test(t.tool)) out.push(...ticketsIn(input))
+      if (/linear/i.test(t.tool)) out.push(...linearIn(input), ...idsIn(input))
     }
   }
   return out

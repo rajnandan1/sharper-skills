@@ -184,3 +184,25 @@ test('session start registers /scribe', async ($, on) => {
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   expect(names).toEqual(['scribe'])
 })
+
+test('a ticket ID that only Claude or the compaction summary mentions stays off the panel', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  on('turn.complete', () => ({ text: '' }))
+  on('session.messages', () => ({
+    value: [
+      { role: 'user', text: 'This session is being continued from a previous conversation. Earlier work: OLD-7.', toolUses: [], uuid: 'u0' },
+      { role: 'user', text: 'Rename the mod.', toolUses: [], uuid: 'u1' },
+      { role: 'assistant', text: 'Done. I replaced the real ID with APP-123 in the tests.', toolUses: [], uuid: 'a1' },
+    ],
+  }))
+  on('process.run', () => ({ value: gh('OPEN') }))
+  on('model.complete', () => ({ value: { isAnswered: true, text: JSON.stringify(OPS), usage } }))
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+
+  const ui = await $.ui.mount(BAND)
+  expect(await ui.find({ type: 'Text', text: /APP-123|OLD-7/ })).toBe(undefined)
+  expect((await ui.find({ type: 'Text', text: /Ship v0.1.0/ }))?.text).toBe('Ship v0.1.0 without a README.')
+  await ui.unmount()
+})

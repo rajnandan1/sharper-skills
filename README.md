@@ -103,7 +103,7 @@ Scribe sends part of your conversation to Haiku, Anthropic's smallest Claude mod
 Scribe updates each time Claude finishes a reply in the main conversation. Replies of subagents do not count, and your prompt does not wait for the update:
 
 1. It reads the messages since its last update.
-2. It finds pull request links and ticket IDs, such as `ABC-123`, by pattern, and skips look-alikes such as `UTF-8`. Claude Code also writes a line to the session's transcript file, the `.jsonl` file under `~/.claude/projects/`, each time the session opens a pull request, and Scribe reads those lines too.
+2. It finds pull request links by pattern. It finds a ticket ID, such as `ABC-123`, when you type it, when a Linear link names it, or when a Linear tool call names it, and it skips look-alikes such as `UTF-8`. A ticket ID that only Claude mentions does not count. Claude Code also writes a line to the session's transcript file, the `.jsonl` file under `~/.claude/projects/`, each time the session opens a pull request, and Scribe reads those lines too.
 3. It checks each pull request with the GitHub CLI, `gh pr view`, to get its state and title. `gh` must be installed and signed in.
 4. It sends up to 12,000 characters of the new conversation to Haiku. Haiku answers with the notes to add, change or remove. Scribe keeps at most 5 notes.
 
