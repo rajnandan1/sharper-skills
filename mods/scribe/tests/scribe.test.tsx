@@ -304,19 +304,25 @@ test('a PR that Haiku took off stays off when a later gh pr create output names 
   await ui.unmount()
 })
 
-test('a reload catches up on messages that arrived since the last update, without waiting for a turn end', async ($, on) => {
+test('the first turn after a load catches up on messages since the last update, once', async ($, on) => {
   const clock = mock.clock(on)
   mock.store(on)
-  on('session.start', () => ({ cwd: '/repo' }))
-  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  let calls = 0
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
   on('session.messages', () => ({ value: MESSAGES }))
   on('process.run', () => ({ value: run() }))
-  on('model.complete', (_, e) => ({ value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }))
+  on('model.complete', (_, e) => {
+    calls++
+    return { value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }
+  })
 
-  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.turn.start({ text: 'next', turnId: 't1' })
+  await clock.advance(1)
+  await $.turn.start({ text: 'again', turnId: 't2' })
   await clock.advance(1)
 
   const ui = await $.ui.mount(BAND)
   expect((await ui.find({ type: 'Text', text: /Ship v0.1.0/ }))?.text).toBe('Ship v0.1.0 without a README.')
   await ui.unmount()
+  expect(calls).toBe(1)
 })

@@ -129,13 +129,15 @@ async function refresh($: EngineInterface): Promise<void> {
   }
 }
 
+// Claude Code reloads a changed mod as the turn ends, which cancels that turn's update, so the first turn after a load catches up.
+let hasCaughtUp = false
+
 const refreshSoon = ($: EngineInterface) => $.clock.after(0, () => void refresh($).catch(err => $.ui.log(`scribe: update failed: ${String(err)}`)))
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'scribe', description: 'Turn the Scribe panel on or off in every session', argumentHint: 'on | off' })
     await sync($)
-    refreshSoon($)
     return next(e)
   })
 
@@ -151,6 +153,14 @@ export const register: Register = on => {
     }
     const isOff = (await $.store.get('off')) === true
     return { text: `Scribe is ${isOff ? 'off' : 'on'}. Run /scribe on or /scribe off.` }
+  })
+
+  on('turn.start', ($, e, next) => {
+    if (e.agentId === undefined && !hasCaughtUp) {
+      hasCaughtUp = true
+      refreshSoon($)
+    }
+    return next(e)
   })
 
   on('turn.complete', ($, e, next) => {
