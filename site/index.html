@@ -76,6 +76,10 @@
     </ol>
     <p class="skills-more"><code>/higher</code>, <code>/deeper</code> and <code>/wider</code> hand you a rewritten prompt in the chat, like the example above, and you reply <code>go</code> in the same chat to run it. The full description of each skill is in the <a href="https://github.com/rajnandan1/sharper-skills#the-skills">README</a>.</p>
     <p class="skills-more">The repo also holds Scribe, a mod that works only in Claude Code. A mod is code that changes Claude Code's own interface. Scribe keeps a panel above the prompt with the pull requests and tickets that matter to you in the session, and the session's decisions and key facts. It removes a pull request once the conversation shows that it was merged or closed, and a decision once a later decision replaces it. Each time Claude finishes a reply, Scribe sends up to 12,000 characters of the conversation to Haiku, Anthropic's smallest Claude model, so a key or token printed in the conversation can reach Haiku. Haiku also decides which ticket IDs and pull request links in the conversation go on the panel, except a pull request that the session opened with <code>gh pr create</code>. <code>/scribe off</code> turns Scribe off in every session. The <a href="https://github.com/rajnandan1/sharper-skills#scribe-mod-for-claude-code">README</a> gives its cost and limits.</p>
+    <figure class="scribe-shot">
+      <img src="assets/plates/scribe-panel.webp" alt="A Claude Code terminal with the Scribe panel above the prompt. The panel lists the pull request acme/payments#218, the ticket PAY-412, two decisions and two facts from a fix for duplicate webhook charges." width="1344" height="698" loading="lazy" decoding="async">
+      <figcaption>An example made for this page. The pull request, the ticket, the decisions and the facts in it are made up.</figcaption>
+    </figure>
   </section>
 
   <section class="evidence" id="evidence" aria-labelledby="evidence-title">
