@@ -5,6 +5,8 @@
 
 Eight skills for coding agents. Six make the agent more precise before it acts. One does open-ended creative work. One checks that you understand what it did. Each skill is a folder with a `SKILL.md` file. Any agent that reads that format can use it: Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, and others. `/leonardo` does the task itself. The other seven shape the prompt, the plan, the investigation, the next session, or your understanding of the change.
 
+The repo also holds Scribe, a mod that works only in Claude Code. A mod is code that changes Claude Code's own interface, not written instructions for the agent, so Scribe is not one of the eight skills, and you install it on its own. The Scribe section below describes it.
+
 ## The skills
 
 The first three skills are prompt lenses. Each lens rewrites your task. It then hands the new prompt back to you. You reply `go` to run it. The lenses come from Felix Rieseberg's post "How to be more ambitious: A tutorial for humans with models".
@@ -91,6 +93,56 @@ mkdir -p "$store" && mv -n .claude/debug-layers.md "$store/debug-layers.md"
 ```
 
 `skills/debugging-by-constraints/LAYERS.md` lists the tools that reach each layer of facts. Its layer 1 table shows the author's stack as an example: Grafana, Prometheus, Railway, PostHog, ClickHouse, kubectl. Replace each tool with the one that reaches the same fact in your stack.
+
+## Scribe mod for Claude Code
+
+Scribe keeps a short panel above the Claude Code prompt: a box with a rounded border and the title Scribe. The panel lists the pull requests and tickets that matter to you in the session, and the decisions and key facts you would need after a break. Scribe calls the decisions and facts notes. Each line starts with a label: `PR`, `ticket`, `decided` or `fact`. Scribe removes a pull request when GitHub says it is merged or closed, and it removes a decision when a later decision replaces it. Folded, the panel shows at most 8 lines, 11 with its border and title: at most 3 pull requests first, then at most 2 tickets, then the notes. A `+N more` button opens it to every line, with no height limit.
+
+Scribe sends part of your conversation to Haiku, Anthropic's smallest Claude model, so a key or token that a tool printed into the conversation can reach it. Each update sends up to 12,000 characters of the conversation, plus the words around each new ticket ID or pull request link, through your own Claude Code login, to the same provider as your session.
+
+Scribe updates each time Claude finishes a reply in the main conversation. Replies of subagents do not count, and your prompt does not wait for the update:
+
+1. It reads the messages since its last update.
+2. It finds every pull request link and ticket ID, such as `ABC-123`, by pattern, in what you type, in what Claude writes and in Claude's tool calls. It skips look-alikes such as `UTF-8`. Claude Code also writes a line to the session's transcript file, the `.jsonl` file under `~/.claude/projects/`, for some pull requests, mostly ones the session opened, and Scribe reads those lines too. A pull request that the session opened with `gh pr create` goes on the panel at once, without step 4.
+3. It checks each pull request with the GitHub CLI, `gh pr view`, to get its state and title. `gh` must be installed and signed in.
+4. It sends up to 12,000 characters of the new conversation to Haiku, with the words around each new ticket ID and each pull request link from step 2 that the session did not open with `gh pr create`. Scribe sends at most 20 IDs and links per update, and the rest wait for the next update. Haiku keeps the ones that matter to you, such as the ticket you work on or a pull request that waits for review, whether you or Claude mentioned it. Haiku drops the ones mentioned in passing, such as an example or a test value. Haiku cannot add a ticket or pull request that step 2 did not find. Haiku also answers with the notes to add, change or remove, and Scribe keeps at most 5 notes.
+
+Mods are an early-access part of Claude Code. Claude Code's own reference for mods says their interface "may change between releases without notice", so a Claude Code update can break Scribe. Scribe has been tested only in the terminal.
+
+Cost:
+
+- Scribe calls Haiku once per reply, even when nothing changed. The first update of a session reads up to the last 60 messages, and later updates read only the new ones. In one live session on 2026-12-02, the first update used 6,106 input tokens and 324 output tokens, with a version of Scribe that did not yet send the words around ticket IDs and pull request links.
+- The 3-session replay fed the 86 replies of 3 past sessions to Scribe's code one at a time. The median call cost $0.0011 by Claude Code's own cost report. The replay ran each call through `claude -p`, Claude Code's non-interactive mode, which adds about 3,300 tokens of its own to each call, so the same call inside a session costs less than that median.
+- The keep-or-drop replay ran step 4 as described above, with the words around ticket IDs and pull request links, on 3 past sessions on 2026-12-02. Two of them were also in the 3-session replay. It ran each session 3 times, so their 37 replies made 111 calls, and the median call cost $0.0013, measured the same way.
+
+Replay results:
+
+- The 18-session replay ran Scribe's step 2 on 18 past sessions of this repo's author. While those sessions ran, the author opened 37 pull requests that the 18 transcripts mention, some of them from other sessions. Step 2 found 35 of them. It missed 2, both opened from another session and only mentioned in these. A pull request that step 2 finds, but that the session did not open with `gh pr create`, reaches the panel only when Haiku keeps it in step 4.
+- For the 3 sessions of the 3-session replay, Claude read each transcript and listed 22 decisions the author made. The panel holds at most 5 notes at a time, so a note can leave when a newer one comes in. Across the 3 sessions, 15 of the 22 decisions appeared on the panel at some point, and 14 were still on the panel when their session ended. The same 3 sessions were used to tune the instructions Scribe sends to Haiku, so on new sessions the result is likely lower.
+- In all 9 runs of the keep-or-drop replay, Haiku kept the 4 tickets that the author worked on in those sessions, and it dropped the 2 ticket IDs that were only test values. It got 1 ticket wrong: in all 3 runs of one session, it kept a ticket that the session used only as test data. This replay scored tickets only, because no pull request in it had a known right answer. The keep-or-drop step has not run in a live session yet. The instructions Scribe sends to Haiku were changed once after a first run on these 3 sessions, and the numbers above come from the run after that change, so on new sessions the result is likely lower.
+
+Limits:
+
+- Scribe has no access to your ticket tracker, so it cannot see whether a ticket is done. Haiku removes a ticket only when the conversation shows that it no longer matters to you, such as when you say so. The panel shows the 2 newest tickets, and the older ones fold under `+N more`.
+- If Haiku does not answer, new tickets and pull requests wait off the panel until the next update. A pull request that the session opened with `gh pr create` shows anyway.
+- During a long reply, the panel still shows the state after the previous reply.
+- Haiku can keep a ticket or pull request that does not matter to you, or drop one that does. It can also record a guess as a decision, or remove a note that still matters. Nothing checks its answers, and you cannot edit the panel.
+- Scribe cuts each note at 140 characters.
+- If `gh` is signed out or offline, the check for merged or closed pull requests fails without a message, and a merged pull request stays on the panel.
+
+Controls:
+
+- The panel's buttons respond to a mouse click. The `minimise` button folds the panel to its title and a count, such as `1 PR, 1 ticket, 1 note`. The `open` button brings the lines back.
+- `/scribe off` hides the panel and stops the Haiku calls in every session that has Scribe. `/scribe on` turns it back on. `/scribe` alone says whether it is on or off.
+- Scribe saves the off and minimise settings in a file of its own under `~/.claude`, which all your sessions share. Other open sessions follow a change after Claude's next reply there.
+
+To install Scribe, run this at the prompt of a Claude Code terminal session:
+
+```
+/plugin install scribe --marketplace rajnandan1/sharper-skills
+```
+
+Answer `y` to add the marketplace, then pick a scope. Scribe starts in that session at once. Under the user scope, listed first, it also runs in every session you start after that. Installing Scribe does not install the skills, and the `sharper-skills` plugin does not include Scribe. To remove it, run `claude plugin uninstall scribe` from a shell.
 
 ## Sources
 
