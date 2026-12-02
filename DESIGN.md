@@ -109,7 +109,7 @@ components:
 
 ## Overview
 
-This is the design system of the sharper-skills landing page, `site/index.html`. Source files: styles in `site/styles.css`, raster plates (the paper sheet, the pencil, the paper texture and the logo) in `site/assets/plates/`, fonts in `site/assets/fonts/`, brand files and rules in `brand/` and `brand/GUIDELINES.md`. "The approved comp" means the mock the user approved, `.impeccable/mocks/decision/model-pick.png`; "comp units" are pixels of that 1536 px wide mock, set as `--u: 100vw / 1536`. A "plate" is a raster image the page places as a whole.
+This is the design system of the sharper-skills landing page, `site/index.html`. Source files: styles in `site/styles.css`, raster plates (the paper sheet, the pencil, the paper texture, the logo and `scribe-panel.webp`, a made-up Scribe panel rendered from an HTML mock) in `site/assets/plates/`, fonts in `site/assets/fonts/`, brand files and rules in `brand/` and `brand/GUIDELINES.md`. "The approved comp" means the mock the user approved, `.impeccable/mocks/decision/model-pick.png`; "comp units" are pixels of that 1536 px wide mock, set as `--u: 100vw / 1536`. A "plate" is a raster image the page places as a whole.
 
 
 **Creative North Star: "The Editor's Proof"**
