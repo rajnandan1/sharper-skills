@@ -14,6 +14,8 @@ export const MAX_LINES = 8
 export const MAX_NOTES = 5
 // ken: caps; the busiest turn in 20 recorded sessions named 46 candidates, so raise MAX_PENDING if one names more
 const MAX_PENDING = 60
+// ken: one verdict costs about 80 output tokens, so 20 per call fits the 4096-token answer; the rest wait a turn
+const MAX_ASK = 20
 const MAX_DROPPED = 50
 
 export const EMPTY: Brief = { items: [], pending: [], dropped: [], closed: [], turn: 0, nextId: 1, spent: { calls: 0, input: 0, output: 0 } }
@@ -94,7 +96,7 @@ export function merge(b: Brief, finds: readonly Found[], turn: number): Brief {
 export const newLinks = (b: Brief, urls: readonly string[]): Found[] =>
   urls
     .filter(url => !b.closed.includes(url) && !b.items.some(x => x.key === url) && !(b.dropped ?? []).some(d => d.key === url))
-    .map(url => ({ kind: 'pr', key: url, url, from: 'Claude Code recorded this session opening it', snippet: '', isOpened: true }))
+    .map(url => ({ kind: 'pr', key: url, url, from: 'Claude Code linked it to this session', snippet: '' }))
 
 export const openPrs = (b: Brief) => [...b.items, ...(b.pending ?? [])].filter(x => x.kind === 'pr' && x.url !== undefined).map(x => x.url as string)
 
@@ -225,7 +227,7 @@ export function prompt(b: Brief, msgs: readonly Msg[], maxChars = 12000): string
   const notes = b.items.filter(isNote)
   const listed = notes.map(x => `${x.id} [${x.kind}] ${x.text}`).join('\n') || '(none)'
   const onPanel = b.items.filter(x => !isNote(x)).map(x => `${x.id} [${x.kind}] ${x.text}`).join('\n') || '(none)'
-  const candidates = (b.pending ?? []).map(x => quote(x, b.dropped)).join('\n') || '(none)'
+  const candidates = (b.pending ?? []).slice(0, MAX_ASK).map(x => quote(x, b.dropped)).join('\n') || '(none)'
   const lines = msgs.flatMap(m => {
     const text = m.text.replace(NOISE, '').trim()
     const tools = m.toolUses.map(t => `  TOOL ${t.tool} ${cut(JSON.stringify(t.input), 200)} => ${cut((t.text ?? '').replace(NOISE, '').trim(), 300)}`)

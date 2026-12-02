@@ -82,7 +82,7 @@ async function step($: EngineInterface): Promise<void> {
     system: SYSTEM,
     prompt: prompt(next, msgs),
     schema: SCHEMA,
-    maxTokens: 2048,
+    maxTokens: 4096,
     effort: 'low',
     timeoutMs: 30000,
   })
@@ -90,7 +90,9 @@ async function step($: EngineInterface): Promise<void> {
   if (r.isAnswered) {
     const u = r.usage
     const input = u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0)
-    next = applyOps(next, parseOps(r.text), turn)
+    const ops = parseOps(r.text)
+    if (ops.length === 0 && !/"ops"\s*:\s*\[\s*\]/.test(r.text)) $.ui.log('scribe: the notes model answer could not be read, so nothing changed')
+    next = applyOps(next, ops, turn)
     next = { ...next, spent: { calls: next.spent.calls + 1, input: next.spent.input + input, output: next.spent.output + u.output_tokens } }
   }
   const last = msgs.at(-1)?.uuid ?? held.seen
