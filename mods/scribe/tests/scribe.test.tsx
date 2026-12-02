@@ -1,5 +1,6 @@
 import type { ProcessRunResult, SessionMessage } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
+import { newLinks, normalize } from '../hooks/brief'
 
 const PR = 'https://github.com/acme/app/pull/42'
 
@@ -325,4 +326,10 @@ test('Haiku removing a candidate drops it, so a merged PR that was only linked n
   expect(await ui.find({ type: 'Link' })).toBe(undefined)
   await ui.unmount()
   expect(prompts[1]).toContain('Earlier dropped: merged')
+})
+
+test('a PR that Scribe 0.1.0 saw merged stays off after the upgrade', () => {
+  const old = normalize({ items: [], closed: [PR], turn: 3, nextId: 4, spent: { calls: 0, input: 0, output: 0 } })
+  expect(old.dropped?.map(d => d.key)).toEqual([PR])
+  expect(newLinks(old, [PR])).toEqual([])
 })

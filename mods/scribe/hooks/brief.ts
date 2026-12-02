@@ -244,7 +244,11 @@ export function parseOps(text: string): Op[] {
 }
 
 export function normalize(v: unknown): Brief {
-  const b = v as Partial<Brief> | null | undefined
+  // Briefs saved by Scribe 0.1.0 list the PRs that gh reported merged or closed under closed.
+  const b = v as (Partial<Brief> & { closed?: string[] }) | null | undefined
   if (b === null || b === undefined || !Array.isArray(b.items)) return EMPTY
-  return { ...EMPTY, ...b, pending: b.pending ?? [], dropped: b.dropped ?? [] } as Brief
+  const { closed = [], ...rest } = b
+  const dropped = b.dropped ?? []
+  const shut = closed.filter(key => !dropped.some(d => d.key === key)).map(key => ({ key, reason: 'GitHub said it was merged or closed', turn: b.turn ?? 0 }))
+  return { ...EMPTY, ...rest, pending: b.pending ?? [], dropped: [...dropped, ...shut] } as Brief
 }
