@@ -133,9 +133,13 @@
         <p>By hand: copy a skill's folder from <a href="https://github.com/rajnandan1/sharper-skills/tree/main/skills"><code>skills/</code></a> into <code>~/.claude/skills/</code> (Claude Code), <code>~/.agents/skills/</code> (Codex) or <code>~/.cursor/skills/</code> (Cursor).</p>
       </li>
       <li>
-        <p>Scribe, the Claude Code mod, as its own plugin. Mods are an early-access part of Claude Code.</p>
+        <p>Scribe, the Claude Code mod, as its own plugin. Mods are an early-access part of Claude Code. Run the first command, then the second. If you already added the marketplace for the skills, run only the second.</p>
         <div class="install install-inline">
-          <code class="install-field install-code" id="cmd-scribe">/plugin install scribe --marketplace rajnandan1/sharper-skills</code>
+          <code class="install-field install-code" id="cmd-scribe-mkt">/plugin marketplace add rajnandan1/sharper-skills</code>
+          <button class="copy-button" type="button" data-copy="cmd-scribe-mkt" aria-describedby="cmd-scribe-mkt"><span class="copy-label">Copy</span></button>
+        </div>
+        <div class="install install-inline">
+          <code class="install-field install-code" id="cmd-scribe">/plugin install scribe@sharper-skills</code>
           <button class="copy-button" type="button" data-copy="cmd-scribe" aria-describedby="cmd-scribe"><span class="copy-label">Copy</span></button>
         </div>
       </li>
