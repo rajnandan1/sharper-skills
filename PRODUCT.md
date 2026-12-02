@@ -27,6 +27,7 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 - Install with the Vercel Labs `skills` CLI: `npx skills add rajnandan1/sharper-skills` (Node.js 22.20 or later).
 - Install in Claude Code as a plugin: `/plugin marketplace add rajnandan1/sharper-skills`, then `/plugin install sharper-skills@sharper-skills`.
 - Install by hand by copying skill folders into `~/.claude/skills/`, `~/.agents/skills/` or `~/.cursor/skills/`.
+- Install Scribe, the Claude Code mod, as its own plugin: `/plugin install scribe --marketplace rajnandan1/sharper-skills`.
 - Start a skill by typing `/name` (Codex uses `$name`). `signal-first-plan`, `debugging-by-constraints` and `leonardo` also start on their own when a request matches their description.
 
 ## Capabilities and Constraints
@@ -40,6 +41,7 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 - `/debug-retro` runs after a debug session and turns each time the user had to step in into a lasting rule.
 - `/leonardo` does an open-ended task and tries to beat the plain agent's answer in a blind pick. A run starts at least 13 subagents, cost $7.70 to $11.20 in 4 test runs, and has no spending cap. The agent can start it on its own.
 - `/defend` writes an HTML report on what a session decided and changed, then quizzes the user and grades the answers.
+- Scribe is a mod for Claude Code alone, not a skill: a panel above the prompt with the session's open pull requests, tickets, decisions and key facts. It calls Haiku once a turn, `/scribe off` turns it off in every session, and mods are an early-access part of Claude Code. Its replay numbers come from the author's own sessions and are not published runs, so the site gives none of them.
 - MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.13.0.
 - The README is the source of truth for skill descriptions; the site must not contradict it.
 

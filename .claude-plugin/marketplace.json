@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "sharper-skills",
-  "description": "Eight skills: three prompt lenses (higher, deeper, wider), an evidence loop for building and debugging (signal-first-plan, debugging-by-constraints, debug-retro), a creative-selection loop that does open-ended work and picks blind against the plain answer (leonardo), and a report with questions, graded by the agent, that checks you understand what a session decided or changed (defend).",
+  "description": "Eight skills: three prompt lenses (higher, deeper, wider), an evidence loop for building and debugging (signal-first-plan, debugging-by-constraints, debug-retro), a creative-selection loop that does open-ended work and picks blind against the plain answer (leonardo), and a report with questions, graded by the agent, that checks you understand what a session decided or changed (defend). Also Scribe, a mod for Claude Code alone, that keeps a short panel of the session's open pull requests, tickets, decisions and key facts above the prompt.",
   "owner": {
     "name": "Raj Nandan Sharma",
     "url": "https://github.com/rajnandan1"
@@ -11,6 +11,12 @@
       "name": "sharper-skills",
       "description": "Prompt lenses that rewrite a task for altitude, depth or range, plus signal-first planning, evidence-first debugging, a creative-selection loop for open-ended work, and an agent-graded quiz on what a session decided or changed.",
       "source": "./",
+      "category": "productivity"
+    },
+    {
+      "name": "scribe",
+      "description": "A panel above the prompt that keeps the session's open pull requests, tickets, decisions and key facts, and drops the ones that stop mattering. Claude Code only. Calls Haiku once a turn.",
+      "source": "./mods/scribe",
       "category": "productivity"
     }
   ]

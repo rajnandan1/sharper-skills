@@ -1,0 +1,17 @@
+{
+  "name": "scribe",
+  "version": "0.1.0",
+  "description": "Keeps a short panel above the prompt with the session's open pull requests, tickets, decisions and key facts, and drops the ones that stop mattering. Claude Code only.",
+  "author": {
+    "name": "Raj Nandan Sharma",
+    "url": "https://github.com/rajnandan1"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/rajnandan1/sharper-skills",
+  "network": {
+    "hosts": [
+      "api.github.com"
+    ]
+  },
+  "types": "./types/index.d.ts"
+}

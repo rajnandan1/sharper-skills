@@ -75,6 +75,7 @@
       <li class="skill"><code>/defend</code><span>Quizzes you on what a session decided, and grades your answers.</span></li>
     </ol>
     <p class="skills-more"><code>/higher</code>, <code>/deeper</code> and <code>/wider</code> hand you a rewritten prompt in the chat, like the example above, and you reply <code>go</code> in the same chat to run it. The full description of each skill is in the <a href="https://github.com/rajnandan1/sharper-skills#the-skills">README</a>.</p>
+    <p class="skills-more">The repo also holds Scribe, a mod that works only in Claude Code. A mod is code that changes Claude Code's own interface. Scribe keeps a panel above the prompt with the session's open pull requests, tickets, decisions and key facts. It removes a pull request once it is merged or closed, and a decision once a later decision replaces it. Each time Claude finishes a reply, Scribe sends up to 12,000 characters of the conversation to Haiku, Anthropic's smallest Claude model, so a key or token printed in the conversation can reach it. <code>/scribe off</code> turns Scribe off in every session. The <a href="https://github.com/rajnandan1/sharper-skills#scribe-mod-for-claude-code">README</a> gives its cost and limits.</p>
   </section>
 
   <section class="evidence" id="evidence" aria-labelledby="evidence-title">
@@ -126,6 +127,13 @@
       </li>
       <li>
         <p>By hand: copy a skill's folder from <a href="https://github.com/rajnandan1/sharper-skills/tree/main/skills"><code>skills/</code></a> into <code>~/.claude/skills/</code> (Claude Code), <code>~/.agents/skills/</code> (Codex) or <code>~/.cursor/skills/</code> (Cursor).</p>
+      </li>
+      <li>
+        <p>Scribe, the Claude Code mod, which is its own plugin. It needs the GitHub CLI, <code>gh</code>, signed in. Mods are an early-access part of Claude Code.</p>
+        <div class="install install-inline">
+          <code class="install-field install-code" id="cmd-scribe">/plugin install scribe --marketplace rajnandan1/sharper-skills</code>
+          <button class="copy-button" type="button" data-copy="cmd-scribe" aria-describedby="cmd-scribe"><span class="copy-label">Copy</span></button>
+        </div>
       </li>
     </ol>
     <p class="start">To start a skill, type its name and the task: <code>/deeper add retry logic</code>. Codex uses <code>$deeper</code>. <code>/signal-first-plan</code>, <code>/debugging-by-constraints</code> and <code>/leonardo</code> also start on their own when your task matches them. A <code>/leonardo</code> run starts at least 13 subagents (separate agent runs) and has no spending cap. In 4 test runs on 2026-11-25, a run took 10 to 15 minutes and cost $7.70 to $11.20, while a plain answer cost about $0.40. The <a href="https://github.com/rajnandan1/sharper-skills#start-a-skill">README</a> shows how to stop the agent from starting <code>/leonardo</code> on its own.</p>
