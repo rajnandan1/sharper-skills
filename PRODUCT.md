@@ -27,7 +27,7 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 - Install with the Vercel Labs `skills` CLI: `npx skills add rajnandan1/sharper-skills` (Node.js 22.20 or later).
 - Install in Claude Code as a plugin: `/plugin marketplace add rajnandan1/sharper-skills`, then `/plugin install sharper-skills@sharper-skills`.
 - Install by hand by copying skill folders into `~/.claude/skills/`, `~/.agents/skills/` or `~/.cursor/skills/`.
-- Install Scribe, the Claude Code mod, as its own plugin: `/plugin install scribe --marketplace rajnandan1/sharper-skills`.
+- Install Scribe, the Claude Code mod, as its own plugin: `/plugin marketplace add rajnandan1/sharper-skills`, then `/plugin install scribe@sharper-skills`.
 - Start a skill by typing `/name` (Codex uses `$name`). `signal-first-plan`, `debugging-by-constraints` and `leonardo` also start on their own when a request matches their description.
 
 ## Capabilities and Constraints

@@ -135,13 +135,14 @@ Controls:
 - `/scribe off` hides the panel and stops the Haiku calls in every session that has Scribe. `/scribe on` turns it back on. `/scribe` alone says whether it is on or off.
 - Scribe saves the off and minimise settings in a file of its own under `~/.claude`, which all your sessions share. Other open sessions follow a change after Claude's next reply there.
 
-To install Scribe, run this at the prompt of a Claude Code terminal session:
+To install Scribe, run these two commands, one after the other, at the prompt of a Claude Code terminal session:
 
 ```
-/plugin install scribe --marketplace rajnandan1/sharper-skills
+/plugin marketplace add rajnandan1/sharper-skills
+/plugin install scribe@sharper-skills
 ```
 
-Answer `y` to add the marketplace, then pick a scope. Scribe starts in that session at once. Under the user scope, listed first, it also runs in every session you start after that. Installing Scribe does not install the skills, and the `sharper-skills` plugin does not include Scribe. To remove it, run `claude plugin uninstall scribe` from a shell.
+The first command adds this repo's marketplace, the list of plugins in the repo. If you already added it to install the skills, skip it. The second command installs Scribe and asks you to pick a scope: user, project or local. Scribe starts in that session at once. Under the user scope, listed first, it also runs in every session you start after that. Installing Scribe does not install the skills, and the `sharper-skills` plugin does not include Scribe. To remove it, run `claude plugin uninstall scribe` from a shell.
 
 ## Sources
 
