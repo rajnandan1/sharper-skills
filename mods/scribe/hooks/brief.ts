@@ -44,6 +44,9 @@ function scan(s: string, from: string): Found[] {
   ]
 }
 
+// gh pr create prints the new pull request's URL as its last line of output.
+const CREATES_PR = /gh pr create(?![^;&|\n"]*(?:--help|\s-h\b))/
+
 export function found(msgs: readonly Msg[]): Found[] {
   const out: Found[] = []
   for (const m of msgs) {
@@ -53,7 +56,7 @@ export function found(msgs: readonly Msg[]): Found[] {
     for (const t of m.toolUses) {
       const input = JSON.stringify(t.input)
       out.push(...scan(input, `Claude's ${t.tool} call names it`))
-      if (input.includes('gh pr create')) out.push(...scan(t.text ?? '', 'this session opened it with gh pr create').filter(f => f.kind === 'pr').map(f => ({ ...f, isOpened: true })))
+      if (CREATES_PR.test(input)) out.push(...scan(t.text ?? '', 'this session opened it with gh pr create').filter(f => f.kind === 'pr').slice(-1).map(f => ({ ...f, isOpened: true })))
     }
   }
   return out
@@ -226,20 +229,21 @@ export function prompt(b: Brief, msgs: readonly Msg[], maxChars = 12000): string
   return `Current notes (${notes.length} of ${MAX_NOTES}):\n${listed}\n\nPull requests and tickets on the panel:\n${onPanel}\n\nCandidates (keep or drop each):\n${candidates}\n\n${before}The conversation since the last update:\n${tail}\n\nAnswer with the JSON operations.`
 }
 
-export function parseOps(text: string): Op[] {
+/** The ops in Haiku's answer, or undefined when the answer is not a JSON object with an ops array. */
+export function parseOps(text: string): Op[] | undefined {
   const start = text.indexOf('{')
   const end = text.lastIndexOf('}')
-  if (start < 0 || end < start) return []
+  if (start < 0 || end < start) return undefined
   try {
     const ops = (JSON.parse(text.slice(start, end + 1)) as { ops?: unknown }).ops
-    if (!Array.isArray(ops)) return []
+    if (!Array.isArray(ops)) return undefined
     return ops.filter(
       (o): o is Op =>
         typeof o === 'object' && o !== null && ['add', 'update', 'remove', 'keep', 'drop'].includes(o.op) &&
         typeof o.id === 'string' && typeof o.text === 'string' && typeof o.kind === 'string',
     )
   } catch {
-    return []
+    return undefined
   }
 }
 

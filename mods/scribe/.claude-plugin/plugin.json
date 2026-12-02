@@ -1,6 +1,6 @@
 {
   "name": "scribe",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Keeps a short panel above the prompt with the session's open pull requests, tickets, decisions and key facts, and drops the ones that stop mattering. Claude Code only.",
   "author": {
     "name": "Raj Nandan Sharma",
