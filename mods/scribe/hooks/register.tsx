@@ -129,10 +129,13 @@ async function refresh($: EngineInterface): Promise<void> {
   }
 }
 
+const refreshSoon = ($: EngineInterface) => $.clock.after(0, () => void refresh($).catch(err => $.ui.log(`scribe: update failed: ${String(err)}`)))
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'scribe', description: 'Turn the Scribe panel on or off in every session', argumentHint: 'on | off' })
     await sync($)
+    refreshSoon($)
     return next(e)
   })
 
@@ -151,7 +154,7 @@ export const register: Register = on => {
   })
 
   on('turn.complete', ($, e, next) => {
-    if (e.agentId === undefined) $.clock.after(0, () => void refresh($).catch(err => $.ui.log(`scribe: update failed: ${String(err)}`)))
+    if (e.agentId === undefined) refreshSoon($)
     return next(e)
   })
 

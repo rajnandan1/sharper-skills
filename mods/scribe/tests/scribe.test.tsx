@@ -303,3 +303,20 @@ test('a PR that Haiku took off stays off when a later gh pr create output names 
   expect(await ui.find({ type: 'Link' })).toBe(undefined)
   await ui.unmount()
 })
+
+test('a reload catches up on messages that arrived since the last update, without waiting for a turn end', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  on('session.start', () => ({ cwd: '/repo' }))
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  on('session.messages', () => ({ value: MESSAGES }))
+  on('process.run', () => ({ value: run() }))
+  on('model.complete', (_, e) => ({ value: { isAnswered: true, text: verdict('keep')(e.prompt), usage } }))
+
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await clock.advance(1)
+
+  const ui = await $.ui.mount(BAND)
+  expect((await ui.find({ type: 'Text', text: /Ship v0.1.0/ }))?.text).toBe('Ship v0.1.0 without a README.')
+  await ui.unmount()
+})
