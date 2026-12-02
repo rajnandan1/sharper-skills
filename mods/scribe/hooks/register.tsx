@@ -86,17 +86,19 @@ async function step($: EngineInterface): Promise<void> {
     effort: 'low',
     timeoutMs: 30000,
   })
-  if (!r.isAnswered) $.ui.log(`scribe: the notes model gave no answer (${r.reason})`)
+  let isRead = false
+  if (!r.isAnswered) $.ui.log(`scribe: the notes model gave no answer (${r.reason}), so Scribe reads these messages again next time`)
   if (r.isAnswered) {
     const u = r.usage
     const input = u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0)
     const ops = parseOps(r.text)
-    if (ops.length === 0 && !/"ops"\s*:\s*\[\s*\]/.test(r.text)) $.ui.log('scribe: the notes model answer could not be read, so nothing changed')
+    isRead = ops.length > 0 || /"ops"\s*:\s*\[\s*\]/.test(r.text)
+    if (!isRead) $.ui.log('scribe: the notes model answer could not be read, so Scribe reads these messages again next time')
     next = applyOps(next, ops, turn)
     next = { ...next, spent: { calls: next.spent.calls + 1, input: next.spent.input + input, output: next.spent.output + u.output_tokens } }
   }
-  const last = msgs.at(-1)?.uuid ?? held.seen
-  const context = lastWords(msgs) ?? held.context
+  const last = isRead ? (msgs.at(-1)?.uuid ?? held.seen) : held.seen
+  const context = isRead ? (lastWords(msgs) ?? held.context) : held.context
   await update($, brief, () => ({ ...next, turn, ...(last === undefined ? {} : { seen: last }), ...(context === undefined ? {} : { context }) }), { lasts: 'transcript' })
 }
 

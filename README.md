@@ -124,7 +124,7 @@ Replay results:
 Limits:
 
 - Scribe has no access to your ticket tracker, so it cannot see whether a ticket is done. Haiku removes a ticket only when the conversation shows that it no longer matters to you, such as when you say so. The panel shows the 2 newest tickets, and the older ones fold under `+N more`.
-- If Haiku does not answer, new tickets and pull requests wait off the panel until the next update. A pull request that the session opened with `gh pr create` shows anyway.
+- If Haiku does not answer, or Scribe cannot read its answer, new tickets and pull requests wait off the panel until the next update, and that update sends the same messages again. A pull request that the session opened with `gh pr create` shows anyway.
 - During a long reply, the panel still shows the state after the previous reply.
 - Haiku can keep a ticket or pull request that does not matter to you, or drop one that does. It can also record a guess as a decision, or remove a note that still matters. Nothing checks its answers, and you cannot edit the panel.
 - Scribe cuts each note at 140 characters.

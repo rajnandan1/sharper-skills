@@ -234,3 +234,35 @@ test('a dropped candidate stays off, and a later mention shows Haiku the earlier
   expect(prompts[0]).toContain('Claude wrote: "I renamed the fixture to APP-123."')
   expect(prompts[1]).toContain('Earlier dropped: a test value')
 })
+
+test('a failed notes call reads the same messages again at the next update', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  const asked: string[] = []
+  const logs: string[] = []
+  let isUp = false
+  on('turn.complete', () => ({ text: '' }))
+  on('ui.log', (_, e) => {
+    logs.push(e.text)
+    return { value: undefined }
+  })
+  on('session.messages', (_, e) => {
+    asked.push('after' in e && e.after !== undefined ? e.after : 'last')
+    return { value: [{ role: 'user', text: 'We will ship on Friday.', toolUses: [], uuid: 'u1' }] }
+  })
+  on('process.run', () => ({ value: gh('OPEN') }))
+  on('model.complete', () => ({
+    value: isUp ? { isAnswered: true, text: '{"ops":[]}', usage } : { isAnswered: false, reason: 'aborted', usage },
+  }))
+
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+  isUp = true
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+  await $.turn.complete(TURN)
+  await clock.advance(1)
+
+  expect(asked).toEqual(['last', 'last', 'u1'])
+  expect(logs[0]).toContain('reads these messages again')
+})
