@@ -129,7 +129,7 @@
         <p>By hand: copy a skill's folder from <a href="https://github.com/rajnandan1/sharper-skills/tree/main/skills"><code>skills/</code></a> into <code>~/.claude/skills/</code> (Claude Code), <code>~/.agents/skills/</code> (Codex) or <code>~/.cursor/skills/</code> (Cursor).</p>
       </li>
       <li>
-        <p>Scribe, the Claude Code mod, as its own plugin. It needs the GitHub CLI, <code>gh</code>, signed in. Mods are an early-access part of Claude Code.</p>
+        <p>Scribe, the Claude Code mod, as its own plugin. It uses the GitHub CLI, <code>gh</code>, to read each pull request's title and to see when it is merged or closed. <code>gh</code> answers only after you sign in with <code>gh auth login</code>, even about a public repository. Without it, Scribe still runs, but its pull request lines have no title and stay after the pull request is merged. Mods are an early-access part of Claude Code.</p>
         <div class="install install-inline">
           <code class="install-field install-code" id="cmd-scribe">/plugin install scribe --marketplace rajnandan1/sharper-skills</code>
           <button class="copy-button" type="button" data-copy="cmd-scribe" aria-describedby="cmd-scribe"><span class="copy-label">Copy</span></button>

@@ -192,8 +192,18 @@ export const register: Register = on => {
           ? null
           : rows.map(x => (
               <Box key={x.id} flexDirection="row">
-                <Text dimColor>{LABEL[x.kind].padEnd(8)}</Text>
-                {x.url === undefined ? <Text wrap="truncate-end">{x.text}</Text> : <Link href={x.url} label={x.text.slice(0, width)} />}
+                <Box flexShrink={0}>
+                  <Text dimColor>{LABEL[x.kind].padEnd(8)}</Text>
+                </Box>
+                <Box flexShrink={1}>
+                  {x.url === undefined ? (
+                    <Text wrap="wrap" maxLines={3}>
+                      {x.text}
+                    </Text>
+                  ) : (
+                    <Link href={x.url} label={x.text.slice(0, width)} />
+                  )}
+                </Box>
               </Box>
             ))}
         {!isMin && hidden > 0 ? <Button key="more" label={`+${hidden} more`} onPress={() => update($, expanded, () => true)} /> : null}
