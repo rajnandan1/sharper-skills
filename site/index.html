@@ -5,6 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sharper-skills: skills that sharpen what your coding agent does</title>
 <meta name="description" content="Eight open-source skills for Claude Code, Codex, Cursor and any agent that reads SKILL.md. Lines go in when a real session or a test run backs them.">
+<link rel="canonical" href="https://sharper-skills.rajnandan.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sharper-skills">
+<meta property="og:url" content="https://sharper-skills.rajnandan.com/">
+<meta property="og:title" content="sharper-skills: skills that sharpen what your coding agent does">
+<meta property="og:description" content="Eight open-source skills for Claude Code, Codex, Cursor and any agent that reads SKILL.md. Lines go in when a real session or a test run backs them.">
+<meta property="og:image" content="https://sharper-skills.rajnandan.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="sharper-skills logo, the headline Skills that sharpen what your coding agent does, the install command npx skills add rajnandan1/sharper-skills, and the task add retry logic struck out in red pencil with the note be specific.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="sharper-skills: skills that sharpen what your coding agent does">
+<meta name="twitter:description" content="Eight open-source skills for Claude Code, Codex, Cursor and any agent that reads SKILL.md. Lines go in when a real session or a test run backs them.">
+<meta name="twitter:image" content="https://sharper-skills.rajnandan.com/og.png">
+<meta name="twitter:image:alt" content="sharper-skills logo, the headline Skills that sharpen what your coding agent does, the install command npx skills add rajnandan1/sharper-skills, and the task add retry logic struck out in red pencil with the note be specific.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "sharper-skills",
+  "description": "Eight open-source skills for Claude Code, Codex, Cursor and any agent that reads SKILL.md. Lines go in when a real session or a test run backs them.",
+  "url": "https://sharper-skills.rajnandan.com/",
+  "image": "https://sharper-skills.rajnandan.com/og.png",
+  "codeRepository": "https://github.com/rajnandan1/sharper-skills",
+  "license": "https://opensource.org/licenses/MIT",
+  "keywords": [
+    "agent skills",
+    "SKILL.md",
+    "Claude Code",
+    "Codex",
+    "Cursor"
+  ],
+  "hasPart": [
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "/higher",
+      "description": "Rewrites your task to ask for the outcome one level up.",
+      "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/higher"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "/deeper",
+      "description": "Rewrites your task to use what a top professional would use.",
+      "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/deeper"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "/wider",
+      "description": "Brings in the methods of other fields, plus a red team.",
+      "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/wider"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "/signal-first-plan",
+      "description": "Puts a countable signal on every exit before you build.",
+      "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/signal-first-plan"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "/debugging-by-constraints",
+      "description": "Gathers facts first, then keeps the one cause that fits all.",
+      "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/debugging-by-constraints"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "/debug-retro",
+      "description": "Turns each time you had to step in into a lasting rule.",
+      "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/debug-retro"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "/leonardo",
+      "description": "Does open-ended work and tries to beat the answer your agent gives by default.",
+      "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/leonardo"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "/defend",
+      "description": "Quizzes you on what a session decided, and grades your answers.",
+      "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/defend"
+    }
+  ]
+}
+</script>
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -61,65 +146,156 @@
 </header>
 
 <main id="main">
-  <section class="skills" id="skills" aria-labelledby="skills-title">
-    <h2 class="skills-heading" id="skills-title">The eight skills.</h2>
-    <p class="skills-intro">Seven shape the work around a task. <code>/leonardo</code> does the task itself.</p>
+  <section class="skills section" id="skills" aria-labelledby="skills-title">
+    <h2 id="skills-title">The eight skills.</h2>
+    <p class="section-note">Examples written for this page.</p>
     <ol class="skill-list">
-      <li class="skill"><code>/higher</code><span>Rewrites your task to ask for the outcome one level up.</span></li>
-      <li class="skill"><code>/deeper</code><span>Rewrites your task to use what a top professional would use.</span></li>
-      <li class="skill"><code>/wider</code><span>Brings in the methods of other fields, plus a red team.</span></li>
-      <li class="skill"><code>/signal-first-plan</code><span>Puts a countable signal on every exit before you build.</span></li>
-      <li class="skill"><code>/debugging-by-constraints</code><span>Gathers facts first, then keeps the one cause that fits all.</span></li>
-      <li class="skill"><code>/debug-retro</code><span>Turns each time you had to step in into a lasting rule.</span></li>
-      <li class="skill"><code>/leonardo</code><span>Does open-ended work and tries to beat the answer your agent gives by default.</span></li>
-      <li class="skill"><code>/defend</code><span>Quizzes you on what a session decided, and grades your answers.</span></li>
+      <li class="skill">
+        <div class="skill-what"><code class="skill-name">/higher</code><p>Rewrites your task to ask for the outcome one level up.</p></div>
+        <div class="example">
+          <p class="ex-in">/higher fix this crash</p>
+          <p>Keep the app crash-free. Rank the last 30 days of crashes by users hit, fix the top cause, and alert on any new one.</p>
+          <p class="ex-in">go</p>
+        </div>
+      </li>
+      <li class="skill">
+        <div class="skill-what"><code class="skill-name">/deeper</code><p>Rewrites your task to use what a top professional would use.</p></div>
+        <div class="example">
+          <p class="ex-in">/deeper why is checkout slow</p>
+          <p>Read p95 per span from the raw traces of the last 24 hours, not the dashboard average. Name the slowest span. Prove the fix with a load test.</p>
+          <p class="ex-in">go</p>
+        </div>
+      </li>
+      <li class="skill">
+        <div class="skill-what"><code class="skill-name">/wider</code><p>Brings in the methods of other fields, plus a red team.</p></div>
+        <div class="example">
+          <p class="ex-in">/wider write the launch post</p>
+          <p>Cut it to 300 words, as an editor would. Answer the 5 questions support hears most. Red team: fact-check every claim before I see it.</p>
+          <p class="ex-in">go</p>
+        </div>
+      </li>
+      <li class="skill">
+        <div class="skill-what"><code class="skill-name">/signal-first-plan</code><p>Puts a countable signal on every exit before you build.</p><p class="skill-auto">Starts on its own when the task fits.</p></div>
+        <div class="example">
+          <p class="ex-in">add CSV export to the reports page</p>
+          <table class="ex-table">
+            <thead><tr><th scope="col">exit</th><th scope="col">signal</th></tr></thead>
+            <tbody>
+              <tr><td>CSV file</td><td>rows in file = rows on page</td></tr>
+              <tr><td>audit log</td><td>1 export event per download</td></tr>
+              <tr><td>page JSON</td><td>0 customer emails in the body</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </li>
+      <li class="skill">
+        <div class="skill-what"><code class="skill-name">/debugging-by-constraints</code><p>Gathers facts first, then keeps the one cause that fits all.</p><p class="skill-auto">Starts on its own when the task fits.</p></div>
+        <div class="example">
+          <p class="ex-in">checkout returns 500 since Tuesday's deploy</p>
+          <p>control: the same cart on Monday's build returns 200</p>
+          <table class="ex-table">
+            <thead><tr><th scope="col">hypothesis</th><th scope="col">fits</th></tr></thead>
+            <tbody>
+              <tr><td>cache TTL change</td><td>2 of 4 facts</td></tr>
+              <tr><td>payment SDK bump</td><td><span class="mark-circle">4 of 4 facts</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </li>
+      <li class="skill">
+        <div class="skill-what"><code class="skill-name">/debug-retro</code><p>Turns each time you had to step in into a lasting rule.</p></div>
+        <div class="example">
+          <p class="ex-in">/debug-retro</p>
+          <p>Interventions this session: 1 (plus 1 decision).</p>
+          <p>1. Rule: read queue depth in Grafana before the worker code.</p>
+          <p class="ex-in">1</p>
+          <p>Saved to ~/.sharper-skills/github.com/acme/app/debug-layers.md</p>
+        </div>
+      </li>
+      <li class="skill">
+        <div class="skill-what"><code class="skill-name">/leonardo</code><p>Does open-ended work and tries to beat the answer your agent gives by default.</p><p class="skill-auto">Starts on its own when the task fits.</p><p>A run starts at least 13 subagents and has no spending cap. In 4 test runs on 2026-11-25, a run took 10 to 15 minutes and cost $7.70 to $11.20, while a plain answer cost about $0.40. <a href="https://github.com/rajnandan1/sharper-skills#start-a-skill">Stop it starting on its own</a>.</p></div>
+        <div class="example">
+          <p class="ex-in">/leonardo a tagline for our database backup CLI</p>
+          <table class="ex-table">
+            <tbody>
+              <tr><th scope="row">winner</th><td>Backups that have already been restored.</td></tr>
+              <tr><th scope="row">runner-up</th><td>A backup is only real once you restore it.</td></tr>
+              <tr><th scope="row">runner-up</th><td>Restore drills, every night.</td></tr>
+              <tr><th scope="row">default</th><td>Fast, reliable database backups.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </li>
+      <li class="skill">
+        <div class="skill-what"><code class="skill-name">/defend</code><p>Quizzes you on what a session decided, and grades your answers.</p></div>
+        <div class="example">
+          <p class="ex-in">/defend</p>
+          <p>Q1. Why drop the client retry loop instead of capping it at 3?</p>
+          <p class="ex-in">It sent a second charge on every timeout.</p>
+          <p class="ex-grade">Right.</p>
+        </div>
+      </li>
     </ol>
-    <p class="skills-more"><code>/higher</code>, <code>/deeper</code> and <code>/wider</code> hand you a rewritten prompt in the chat, like the example above, and you reply <code>go</code> in the same chat to run it. The full description of each skill is in the <a href="https://github.com/rajnandan1/sharper-skills#the-skills">README</a>.</p>
-    <p class="skills-more">The repo also holds Scribe, a mod that works only in Claude Code. A mod is code that changes Claude Code's own interface. Scribe keeps a panel above the prompt with the pull requests and tickets that matter to you in the session, and the session's decisions and key facts. It removes a pull request once the conversation shows that it was merged or closed, and a decision once a later decision replaces it. Each time Claude finishes a reply, Scribe sends up to 12,000 characters of the conversation to Haiku, Anthropic's smallest Claude model, so a key or token printed in the conversation can reach Haiku. Haiku also decides which ticket IDs and pull request links in the conversation go on the panel, except a pull request that the session opened with <code>gh pr create</code>. <code>/scribe off</code> turns Scribe off in every session. The <a href="https://github.com/rajnandan1/sharper-skills#scribe-mod-for-claude-code">README</a> gives its cost and limits.</p>
+  </section>
+
+  <section class="scribe section" id="scribe" aria-labelledby="scribe-title">
+    <div class="scribe-text">
+      <h2 id="scribe-title">The Scribe mod.</h2>
+      <p>Scribe keeps a panel above the Claude Code prompt with the session's pull requests, tickets, decisions and facts. It is a mod, not a skill: code that changes Claude Code's own screen. It works only in Claude Code, where mods are an early-access feature.</p>
+      <p>After each of Claude's replies, Scribe sends up to 12,000 characters of the conversation to Haiku, Anthropic's smallest Claude model, so a key or token in the conversation can reach Haiku. <code>/scribe off</code> turns Scribe off in every session. Cost and limits are in the <a href="https://github.com/rajnandan1/sharper-skills#scribe-mod-for-claude-code">README</a>.</p>
+      <div class="install install-inline">
+          <code class="install-field install-code" id="cmd-scribe-mkt">/plugin marketplace add rajnandan1/sharper-skills</code>
+          <button class="copy-button" type="button" data-copy="cmd-scribe-mkt" aria-describedby="cmd-scribe-mkt"><span class="copy-label">Copy</span></button>
+        </div>
+      <div class="install install-inline">
+          <code class="install-field install-code" id="cmd-scribe">/plugin install scribe@sharper-skills</code>
+          <button class="copy-button" type="button" data-copy="cmd-scribe" aria-describedby="cmd-scribe"><span class="copy-label">Copy</span></button>
+        </div>
+    </div>
     <figure class="scribe-shot">
       <img src="assets/plates/scribe-panel.webp" alt="A Claude Code terminal with the Scribe panel above the prompt. The panel lists the pull request acme/payments#218, the ticket PAY-412, two decisions and two facts from a fix for duplicate webhook charges." width="1344" height="698" loading="lazy" decoding="async">
-      <figcaption>An example made for this page. The pull request, the ticket, the decisions and the facts in it are made up.</figcaption>
+      <figcaption>The pull request, ticket, decisions and facts are made up.</figcaption>
     </figure>
   </section>
 
-  <section class="evidence" id="evidence" aria-labelledby="evidence-title">
+  <section class="evidence section" id="evidence" aria-labelledby="evidence-title">
     <div class="evidence-intro">
-      <h2 id="evidence-title">How a line gets in.</h2>
-      <p>A skill is a file of written instructions for the agent. The rule for a new line: a real session transcript or a test run must show the result that line would change. A claim that fails is kept in the GitHub release notes, with the reason it failed. The v0.12.0 release notes also list the lines that no test has run yet.</p>
+      <h2 id="evidence-title">Evidence.</h2>
+      <p class="section-note">The release notes keep the claims that failed and the blind tests a skill lost. The v0.12.0 notes also list the lines that no test has run yet.</p>
     </div>
     <div class="slip slip-rejected">
-      <p class="slip-label">Rejected in release v0.5.0: a claim from Andreas Zeller's <cite>The Debugging Book</cite>, checked against <code>/debugging-by-constraints</code></p>
+      <p class="slip-label">Rejected in v0.5.0: a line for <code>/debugging-by-constraints</code> from Andreas Zeller's <cite>The Debugging Book</cite>.</p>
       <p class="slip-typed"><span class="mark-strike">Leave a comment at the fixed location that explains why the code now looks this way.</span></p>
-      <p class="slip-note">Rejected: sharper-skills allows code comments only for constraints from outside the code, so the commit message records the cause of the bug instead.</p>
+      <p class="slip-note">Comments are only for constraints from outside the code. The commit message records the cause.</p>
     </div>
     <div class="slip slip-results">
-      <p class="slip-label">Published in release v0.12.0: <code>/leonardo</code> against the plain agent (the same agent with no skill). Three models judged each pair blind and picked one answer to ship.</p>
+      <p class="slip-label">v0.12.0: three model judges picked blind between <code>/leonardo</code> and the same agent with no skill.</p>
       <table>
         <caption class="visually-hidden">Blind test results for /leonardo, v0.12.0</caption>
-        <thead><tr><th scope="col">Task</th><th scope="col">Judges who picked the skill</th></tr></thead>
+        <thead><tr><th scope="col">Task</th><th scope="col">Picked the skill</th></tr></thead>
         <tbody>
           <tr><td>A farewell poem</td><td>3 of 3</td></tr>
           <tr><td>A budgeting feature</td><td>3 of 3</td></tr>
           <tr><td>A tool name, after a fix to the skill</td><td><span class="mark-circle">0 of 3</span></td></tr>
         </tbody>
       </table>
-      <p class="slip-source"><a href="https://github.com/rajnandan1/sharper-skills/releases/tag/v0.12.0">Read the v0.12.0 release notes</a></p>
+      <p class="slip-source"><a href="https://github.com/rajnandan1/sharper-skills/releases/tag/v0.12.0">v0.12.0 release notes</a></p>
     </div>
   </section>
 
-  <div class="lower">
+  <div class="lower section">
   <section class="install-section" id="install" aria-labelledby="install-title">
     <h2 id="install-title">Install.</h2>
     <ol class="install-steps">
       <li>
-        <p>Any agent, with the Vercel Labs <code>skills</code> CLI (Node.js 22.20 or later). Add <code>-g</code> to install for every project.</p>
+        <p><strong>Any agent.</strong> Needs Node.js 22.20 or later. Add <code>-g</code> to install for every project.</p>
         <div class="install install-inline">
           <code class="install-field install-code" id="cmd-cli">npx skills add rajnandan1/sharper-skills</code>
           <button class="copy-button" type="button" data-copy="cmd-cli" aria-describedby="cmd-cli"><span class="copy-label">Copy</span></button>
         </div>
       </li>
       <li>
-        <p>Claude Code, all eight as a plugin. Run the first command, then the second.</p>
+        <p><strong>Claude Code plugin.</strong></p>
         <div class="install install-inline">
           <code class="install-field install-code" id="cmd-mkt">/plugin marketplace add rajnandan1/sharper-skills</code>
           <button class="copy-button" type="button" data-copy="cmd-mkt" aria-describedby="cmd-mkt"><span class="copy-label">Copy</span></button>
@@ -130,26 +306,14 @@
         </div>
       </li>
       <li>
-        <p>By hand: copy a skill's folder from <a href="https://github.com/rajnandan1/sharper-skills/tree/main/skills"><code>skills/</code></a> into <code>~/.claude/skills/</code> (Claude Code), <code>~/.agents/skills/</code> (Codex) or <code>~/.cursor/skills/</code> (Cursor).</p>
-      </li>
-      <li>
-        <p>Scribe, the Claude Code mod, as its own plugin. Mods are an early-access part of Claude Code. Run the first command, then the second. If you already added the marketplace for the skills, run only the second.</p>
-        <div class="install install-inline">
-          <code class="install-field install-code" id="cmd-scribe-mkt">/plugin marketplace add rajnandan1/sharper-skills</code>
-          <button class="copy-button" type="button" data-copy="cmd-scribe-mkt" aria-describedby="cmd-scribe-mkt"><span class="copy-label">Copy</span></button>
-        </div>
-        <div class="install install-inline">
-          <code class="install-field install-code" id="cmd-scribe">/plugin install scribe@sharper-skills</code>
-          <button class="copy-button" type="button" data-copy="cmd-scribe" aria-describedby="cmd-scribe"><span class="copy-label">Copy</span></button>
-        </div>
+        <p><strong>By hand.</strong> Copy a folder from <a href="https://github.com/rajnandan1/sharper-skills/tree/main/skills"><code>skills/</code></a> into <code>~/.claude/skills/</code> (Claude Code), <code>~/.agents/skills/</code> (Codex) or <code>~/.cursor/skills/</code> (Cursor).</p>
       </li>
     </ol>
-    <p class="start">To start a skill, type its name and the task: <code>/deeper add retry logic</code>. Codex uses <code>$deeper</code>. <code>/signal-first-plan</code>, <code>/debugging-by-constraints</code> and <code>/leonardo</code> also start on their own when your task matches them. A <code>/leonardo</code> run starts at least 13 subagents (separate agent runs) and has no spending cap. In 4 test runs on 2026-11-25, a run took 10 to 15 minutes and cost $7.70 to $11.20, while a plain answer cost about $0.40. The <a href="https://github.com/rajnandan1/sharper-skills#start-a-skill">README</a> shows how to stop the agent from starting <code>/leonardo</code> on its own.</p>
+    <p class="start">To start a skill, type <code>/deeper add retry logic</code>. Codex uses <code>$deeper</code>.</p>
   </section>
 
   <section class="sources" id="sources" aria-labelledby="sources-title">
     <h2 id="sources-title">Sources.</h2>
-    <p class="sources-intro">Each source, and the skills it informed.</p>
     <ul class="source-list">
       <li><a href="https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/">Felix Rieseberg, "How to be more ambitious: A tutorial for humans with models"</a> <span>/higher, /deeper, /wider</span></li>
       <li><a href="https://copyconstruct.medium.com/how-to-effectively-debug-when-you-no-longer-understand-the-code-bd3dcb2c5f7b">copyconstruct, "How to effectively debug when you no longer understand the code"</a> <span>/signal-first-plan, /debugging-by-constraints, /debug-retro</span></li>
