@@ -21,6 +21,15 @@
         ],
         "createdAt": "2026-11-25T13:48:52.193Z",
         "reason": "brand commitment: Paper #F4F2EC is the pinned ground colour in brand/GUIDELINES.md, recorded under Brand Commitments in PRODUCT.md"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "brand/og/og.html"
+        ],
+        "createdAt": "2026-12-03T07:53:08.917Z",
+        "reason": "brand commitment: Paper #F4F2EC is the pinned ground colour in brand/GUIDELINES.md; same exception already recorded for site/index.html and site/styles.css"
       }
     ]
   }

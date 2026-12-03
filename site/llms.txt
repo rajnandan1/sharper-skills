@@ -1,0 +1,29 @@
+# sharper-skills
+
+> Eight open-source skills for coding agents. Each skill is a folder with a SKILL.md file, so any agent that reads that format can use it: Claude Code, Codex, Cursor, OpenCode, Gemini CLI, GitHub Copilot, and others. A line goes into a skill only when a real session transcript or a test run backs it. MIT license.
+
+## Skills
+
+- [/higher](https://github.com/rajnandan1/sharper-skills/blob/main/skills/higher/SKILL.md): Rewrites a task to ask for the outcome one level up, such as "keep the apps crash-free" instead of "fix this crash". It hands the new prompt back, and you reply `go` to run it.
+- [/deeper](https://github.com/rajnandan1/sharper-skills/blob/main/skills/deeper/SKILL.md): Rewrites a task to use what a top professional in the field would use: the rawest inputs, named instruments, and a check outside the model.
+- [/wider](https://github.com/rajnandan1/sharper-skills/blob/main/skills/wider/SKILL.md): Rewrites a task to use the methods of other fields, and names a red team that attacks the result.
+- [signal-first-plan](https://github.com/rajnandan1/sharper-skills/blob/main/skills/signal-first-plan/SKILL.md): Runs before you build a feature. It lists every exit the feature's data leaves through, puts a countable signal on each exit, and checks the signals against main. The agent can start it on its own.
+- [debugging-by-constraints](https://github.com/rajnandan1/sharper-skills/blob/main/skills/debugging-by-constraints/SKILL.md): Runs on production bugs and review findings. It gathers facts first, picks a control case, builds a matrix of hypotheses against facts, and keeps the one hypothesis that fits every fact. The agent can start it on its own.
+- [/debug-retro](https://github.com/rajnandan1/sharper-skills/blob/main/skills/debug-retro/SKILL.md): Runs after a debug session. It counts each time you had to step in and turns each one into a lasting rule.
+- [/leonardo](https://github.com/rajnandan1/sharper-skills/blob/main/skills/leonardo/SKILL.md): Does an open-ended task, such as a name, a concept, copy or a design, and aims to beat the answer the agent gives with no method. A run starts at least 13 subagents and has no spending cap; in 4 test runs on 2026-11-25 a run cost $7.70 to $11.20. The agent can start it on its own.
+- [/defend](https://github.com/rajnandan1/sharper-skills/blob/main/skills/defend/SKILL.md): Runs after a session or a change. It writes an HTML report on what the session decided and changed, then asks you questions and grades your answers against a rubric it wrote first.
+
+## Install
+
+- Any agent, with the Vercel Labs skills CLI (Node.js 22.20 or later): `npx skills add rajnandan1/sharper-skills`
+- Claude Code, all eight as a plugin: `/plugin marketplace add rajnandan1/sharper-skills`, then `/plugin install sharper-skills@sharper-skills`
+- By hand: copy a skill's folder from `skills/` into `~/.claude/skills/` (Claude Code), `~/.agents/skills/` (Codex) or `~/.cursor/skills/` (Cursor).
+
+## Scribe
+
+- [Scribe](https://github.com/rajnandan1/sharper-skills#scribe-mod-for-claude-code): A mod for Claude Code, not a skill. It keeps a panel above the prompt with the session's pull requests, tickets, decisions and facts. After each reply it sends up to 12,000 characters of the conversation to Haiku, Anthropic's smallest Claude model. `/scribe off` turns it off. Install: `/plugin install scribe@sharper-skills` after the marketplace command above.
+
+## Links
+
+- [README](https://github.com/rajnandan1/sharper-skills#readme): the full description of each skill, install options and limits.
+- [Releases](https://github.com/rajnandan1/sharper-skills/releases): audits and test runs, including rejected claims and lost tests.

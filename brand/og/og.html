@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sharper-skills share image source</title>
+<style>
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url("../../site/assets/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; src: url("../../site/assets/fonts/caveat-latin.woff2") format("woff2"); }
+:root { --mono: "JetBrains Mono", ui-monospace, monospace; --hand: var(--hand); }
+html, body { margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #141414; background: #F4F2EC url("../../site/assets/plates/paper-ground.png") repeat; background-size: 840px 120px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.logo { position: absolute; left: 72px; top: 60px; width: 330px; }
+h1 { position: absolute; left: 72px; top: 158px; margin: 0; font: 700 62px/74px var(--mono); letter-spacing: -0.01em; }
+.sub { position: absolute; left: 72px; top: 418px; margin: 0; width: 680px; font-size: 25px; line-height: 38px; color: #565B63; }
+.cmd { position: absolute; left: 72px; top: 512px; margin: 0; padding: 16px 22px; border: 1px solid #C9C4BA; border-radius: 8px; background: #F4F2EC; font: 500 25px/1 var(--mono); }
+.sheet { position: absolute; left: 752px; top: 246px; width: 370px; height: 300px; transform: rotate(-2deg); }
+.sheet img { width: 100%; height: 100%; object-fit: cover; }
+.label { position: absolute; left: 38px; top: 52px; margin: 0; font: 400 19px/1 var(--mono); color: #3A3E42; }
+.task { position: absolute; left: 36px; top: 92px; margin: 0; font: 400 33px/1 var(--mono); color: #1E2124; white-space: nowrap; }
+.strike { padding: 0 0.14em; margin: 0 -0.14em; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%2010'%20preserveAspectRatio%3D'none'%3E%3Cpath%20d%3D'M1%206.2%20C%2025%204.6%2C%2052%206.8%2C%2076%204.9%20S%2095%204.1%2C%2099%204.6'%20fill%3D'none'%20stroke%3D'%23F04E23'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20vector-effect%3D'non-scaling-stroke'%2F%3E%3C%2Fsvg%3E") left 58% / 100% 0.55em no-repeat; }
+.note { position: absolute; left: 60px; top: 160px; margin: 0; display: flex; align-items: center; gap: 10px; font: 600 54px/1 "Caveat", cursive; color: #B3360F; transform: rotate(-6deg); transform-origin: left center; white-space: nowrap; }
+.note svg { width: 52px; height: auto; color: #F04E23; }
+.pencil { position: absolute; left: 1100px; top: 190px; height: 560px; width: auto; transform: rotate(8deg); }
+</style>
+</head>
+<body>
+<img class="logo" src="../sharper-skills-horizontal.svg" alt="">
+<h1>Skills that sharpen<br>what your coding<br>agent does.</h1>
+<p class="sub">Eight open-source skills for Claude Code, Codex and Cursor.</p>
+<p class="cmd">npx skills add rajnandan1/sharper-skills</p>
+<div class="sheet">
+  <img src="../../site/assets/plates/sheet-paper.webp" alt="">
+  <p class="label">Your task:</p>
+  <p class="task"><span class="strike">add retry logic</span></p>
+  <p class="note"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M39 9 C 26 4, 14 11, 3 8 M9 3 L 2 8 L 9 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>be specific</span></p>
+</div>
+<img class="pencil" src="../../site/assets/plates/pencil.webp" alt="">
+</body>
+</html>
