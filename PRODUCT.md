@@ -16,7 +16,7 @@ Developers who already use a coding agent: Claude Code, Codex, Cursor, OpenCode,
 
 ## Product Purpose
 
-sharper-skills is a set of eight open-source skills for coding agents. Each skill is a folder with a `SKILL.md` file: written instructions that the agent loads and follows. Seven skills shape what the agent does around the task (see Capabilities for each one). One skill, `/leonardo`, does open-ended work itself, such as a name, a concept, copy or a design. Success means a visitor installs one or more skills.
+sharper-skills is a set of eight open-source skills for coding agents. Each skill is a folder with a `SKILL.md` file: written instructions that the agent loads and follows. Seven skills shape what the agent does around the task (see Capabilities for each one). One skill, `/leonardo`, solves hard open-ended problems itself across any field: system architecture, algorithms, product strategy, org workflows, operations, naming, copy or design. Success means a visitor installs one or more skills.
 
 ## Positioning
 
@@ -39,10 +39,10 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 - `signal-first-plan` runs before a feature is built: it puts a countable signal on every exit the feature's data leaves through.
 - `debugging-by-constraints` runs on production bugs and review findings: facts first, a control case, and a matrix of hypotheses against facts.
 - `/debug-retro` runs after a debug session and turns each time the user had to step in into a lasting rule.
-- `/leonardo` does an open-ended task and tries to beat the plain agent's answer in a blind pick. A run starts at least 13 subagents, cost $7.70 to $11.20 in 4 test runs, and has no spending cap. The agent can start it on its own.
+- `/leonardo` solves a hard open-ended problem from first principles across any field and tests two isolated solutions (inside-out raw metal and outside-in cross-field transplant) blind against the plain answer under a blind prosecutor. A normal run starts 4 subagents (max 6 on recovery), cost $1.44 to $2.04 across 4 clean Claude Code (`claude-opus-5-5`) test runs on 2026-12-17, and has no spending cap. The agent can start it on its own.
 - `/defend` writes an HTML report on what a session decided and changed, then quizzes the user and grades the answers.
 - Scribe is a mod that runs only in Claude Code, not a skill. It keeps a panel above the prompt with the pull requests and tickets that matter in the session, and the session's decisions and key facts. It sends conversation text, which can hold a key or token, to Haiku once a turn, `/scribe off` turns it off in every session, and mods are an early-access part of Claude Code. Its replay numbers come from the author's own sessions and are not published runs, so the site gives none of them.
-- MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.13.0.
+- MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.14.0.
 - The README is the source of truth for skill descriptions; the site must not contradict it.
 
 ## Brand Commitments

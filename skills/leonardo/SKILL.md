@@ -1,79 +1,106 @@
 ---
 name: leonardo
-description: Do open-ended creative work, such as a product name, a concept, marketing copy or a design, by making many candidates apart, picking them blind against the plain answer, and redrafting the best. Use when the user types /leonardo, or asks for such work that has no single right answer and that they will ship or publish. A run starts at least 13 subagents, so skip small names inside code, edits and questions. /leonardo <task>, or /leonardo alone for your last request.
-argument-hint: "[task]"
+description: First-principles, cross-domain problem solving and adversarial selection for hard, open-ended problems in any field—system architecture, algorithms, product strategy, naming, copy, or design—where the plain consensus answer is too shallow or safe. Use when invoked by name or on high-stakes work with no single right answer. Uses 4 isolated subagents (1 baseline, 2 orthogonal solvers, 1 blind prosecutor); skip routine edits, small local names, and factual lookups.
 ---
 
-# /leonardo
+# Leonardo
 
-Do the user's open-ended task and beat the **default**: the answer the same agent gives to the bare task with no method. The task is the text the user typed after the skill's name. Claude Code adds that text at the end of this skill as an `ARGUMENTS:` line. If the user typed nothing after the name, or you started this skill because the request matched its description, the task is the user's most recent request in this conversation.
+Solve the user's problem from first principles and beat the **Default**—the median answer an unguided agent gives to the bare request.
 
-The method is creative selection: many candidates made apart, a blind pick against stated taste, the next version of each pick, and another blind pick. Making candidates is cheap. Picking is the hard part, so most of the care goes into the Taste in step 1 and the judges in step 3. The output of this skill is the finished work.
+The task is whatever argument the user passed with this skill, or their most recent request in this conversation.
 
-Run the default, every generator, every judge and every redrafter as its own subagent, so its context holds no other candidate, score or move. If you cannot start subagents, run each one as a separate pass and finish it before you start the next.
+Unguided answers settle for the polite consensus inside one field: they swallow unexamined premises, reach for cargo-cult complexity or safe clichés, hedge with menus of options, and pre-surrender to "that's not how it's done." Your job is to cut through every layer of bullshit, think across disciplines to steal battle-tested mechanisms from distant fields, take strong unapologetic bets—ambitious and somewhat delusional until physics or reality proves them wrong—and put them on blind trial against the Default. Neither diplomatic mediocrity nor broken fantasy survives.
 
-## 1. Frame
+Run each subagent in an isolated context holding only the inputs listed for its role. If your runtime cannot start subagents, run each role as a separate sequential pass—finish one completely before starting the next, and strip all source labels before the trial.
 
-Start the default first and wait for its answer before you write any file, so nothing it can read holds the Brief or the Taste. It gets the user's task text exactly as typed, and nothing else. It returns one answer.
+## What the Default misses
 
-Then write three blocks before any candidate exists:
+Every field has a consensus answer that sounds competent and fails the real test:
 
-- **Brief**: the deliverable, who it is for, what it must do for them, and the hard limits: format, length, facts that must stay. Each line traces to the user's words or to a plain fact about the audience. An idea of your own goes into a candidate. Keep the user's facts, names and numbers verbatim.
-- **Taste**: 3 to 5 criteria that say which kind of difference makes one candidate better than another for this task. The first is fit: it does the job in the Brief within the limits. Each other criterion says what the difference does for the person in the Brief, such as "a buyer can repeat the name after hearing it once".
-- **Moves**: 5 moves from the list below, one per generator, picked to fit the task.
+- **Systems engineering** — *"Design a webhook delivery queue for 200 events/sec with retries and per-tenant rate limits."*
+  - **Default**: Kafka + Redis token buckets + separate worker fleet + DLQ service. Six new failure domains and a dual-write race between DB commit and enqueue—for traffic a single database handles at 2% load.
+  - **Leonardo**: Transactional outbox in the existing Postgres using short-lease `FOR UPDATE SKIP LOCKED` committed before the HTTP call, per-tenant virtual pacing, and hourly partitioned tables to prevent MVCC bloat. Zero new infrastructure, atomic with business writes, explicit upgrade ceiling (~3k/s).
+
+- **Product & strategy** — *"Our developer tool loses 70% of signups during onboarding. Redesign the onboarding flow."*
+  - **Default**: Add a 5-step interactive walkthrough, progress bar, checklist modal, and welcome email drip. Polishes friction instead of asking why the wall exists.
+  - **Leonardo**: Delete signup before value—stealing the **video-game Level 1** mechanism (playable proof before any menu or lore). Drop the visitor straight into a live pre-seeded workspace running on their own pasted input; ask for an account only at export or deploy.
+
+- **Naming & copy** — *"Name and position a CLI that restores Postgres backups every night to verify they work."*
+  - **Default**: `PgBackupVerify` — *"Fast, reliable Postgres backup monitoring you can trust."* Generic compound name; tagline any competitor could paste under their logo.
+  - **Leonardo**: `assay` (stolen from **metallurgy**—testing ore under fire to prove purity) — *"Backups that have already been restored."* Names the actual psychological crux in words an engineer says out loud without cringing.
+
+## Step 1: Dissect
+
+When the task refers to local files, code, data, or a real system in this workspace, read the primary evidence first and ground Bedrock in what you observe. Otherwise start straight from the user's request.
+
+Write five tight blocks before launching any subagent:
+
+- **Bedrock**: only the non-negotiable reality—user facts, names, numbers, and hard limits (kept verbatim), primary evidence observed in the workspace, the **solution-free goal** (what the user actually wants achieved, stated without naming any solution), the **minimum floor** (order-of-magnitude math from raw parts and at the **margin**—the outlier, worst 1%, or next 10x step—marked as estimates when inferred), and the real **terrain** (chokepoints, defaults, power, and actual incentives over stated goals). Never invent formatting or length rules here that the user did not state (otherwise the Baseline gets disqualified on secret rules it never saw).
+- **Dogma**: 2 to 4 assumptions baked into the prompt or standard practice that Bedrock does not force. For each, note in one clause *why* it originally survived, *who gains* if it stays unchallenged, and how today's environment broke that fit (Chesterton's fence and evolutionary mismatch), so you demolish drywall without knocking down a load-bearing wall. If the prompt solves the wrong problem, say so here.
+- **Crux & distant mirrors**: one sentence naming the single bottleneck, invariant, or feedback loop in domain-free terms—plus **2 distant fields** that already solved that exact structural problem under harsher constraints (for example: aviation, compilers, video games, cryptography, metallurgy, evolutionary biology, game theory, geopolitics, behavioral economics, epidemiology, finance, historical precedent) and the specific working mechanism each uses.
+- **Kill-tests**: 3 falsifiable pass/fail bars specific to this task that the median answer fails and any worthy answer must clear. Include at least one anti-mediocrity bar ("could a generic competitor or textbook swap its name onto this?") and at least one real-world stress bar (margin load, move-2 counter-reactions, incentive gaming, ruin/downside risk, or habitat realism—how it reads, runs, or sounds out loud where it actually lives).
+- **Two orthogonal attack angles**:
+  - **Solver A (Inside-out — raw metal)**: pick 1 Move from 1–6 below that cuts deepest into the domain's own physics and write a 1-sentence concrete attack angle.
+  - **Solver B (Outside-in — cross-field transplant)**: pick the strongest distant field from **Crux & distant mirrors** and write a 1-sentence attack angle instructing Solver B to port that field's working mechanism—not a cosmetic metaphor—into this problem (optionally paired with 1 Move from 1–6).
 
 Moves:
 
-1. **Simplify**: strip the problem to its core, solve that, then add back what was cut.
-2. **Borrow**: find a solved problem close to this one, in this field or a distant one, and adapt its solution. A distant field enters as a metaphor.
-3. **Restate**: rephrase the problem 5 ways, and solve the restatement that surprises you most.
-4. **Generalize**: solve the broader class of problems this one belongs to, then fit the answer back.
-5. **Split**: break the one big leap into small steps, and take them in order.
-6. **Invert**: swap the givens and the goal, or solve for the opposite outcome, then work back.
-7. **Drop**: list 3 assumptions this kind of work takes as given that the Brief does not require, and drop a different one in each candidate.
-8. **Constrain**: add one annoying constraint that the default would never choose, and meet it.
-9. **Seed**: start from one small concrete detail, such as a phrase, a gesture or one screen, and grow the work out of it.
+1. **Strip to bedrock**: delete every layer, feature, step, or word not forced by Bedrock. Solve the bare core with the smallest mechanism that works; restore only what demonstrably breaks if removed.
+2. **Invert the premise**: flip the assumed direction, actor, bottleneck, or goal. Solve for the failure state, the hidden constraint, or the exact thing conventional answers hide.
+3. **Drop a sacred cow**: delete the single sacred-cow assumption named in your attack angle—something practitioners obey by reflex without Bedrock requiring it—and follow the consequences all the way down.
+4. **Brutal constraint**: impose one severe constraint the median answer could never survive (zero new infra, 10x fewer parts, 100x scale, 5 words max, zero config, offline-first) and engineer a solution that thrives inside it.
+5. **Build from the ugliest case**: take the gnarliest edge case, failure mode, or sharpest human moment in the problem, solve that natively as the core primitive, and let normal cases fall out for free.
+6. **Flip the game**: find the single default, incentive rule, or reinforcing feedback loop where one structural change shifts every actor's move-2 behavior automatically—fixing the system instead of lecturing people to behave.
 
-Done when each Taste criterion could not be pasted unchanged into another task.
+Done when Bedrock states the solution-free goal, real facts, and minimum-floor math at the margin, Dogma separates load-bearing walls from dead habit and names who gains, Crux names at least 2 concrete distant-field mechanisms, and no Kill-test could be pasted unchanged into a different task.
 
-## 2. Generate apart
+## Step 2: Generate apart (Wave 1 — 3 parallel subagents)
 
-In one message, start 5 generators. Each gets the Brief, its one move and the rules below. Generators get the Brief and not the Taste, so they make without judging.
+Launch all 3 subagents in one parallel turn:
 
-- Work the problem through your own way before you look at any existing answer, example or competitor. Look afterwards only to drop a candidate that copies one.
-- Write 4 candidates.
-- Write each candidate as the thing itself at working size: the name, the paragraph, the screen, the outline.
-- Write every candidate down, the weak-looking ones too. Judging happens later, somewhere else.
-- Return each candidate with one line on the idea behind it.
+- **Baseline (1 subagent)**: gets only the user's raw task verbatim (plus the same file/repo paths if the task refers to local files), with one procedural line: *"Answer directly in one complete reply; do not invoke any skills or spawn subagents."* Gets nothing from Step 1 and no mention of this skill.
+- **Solver A and Solver B (2 subagents)**: each gets **Bedrock**, the domain-free **Crux** sentence, its **own 1-sentence attack angle** (Solver A gets the Inside-out Move; Solver B gets the Outside-in distant-field transplant), and the Solver rules below **as written**, plus *"Do not invoke any skills or spawn subagents."* Never pass the other Solver, the Baseline, Dogma, the other distant fields, or the Kill-tests—and never smuggle Kill-test checklists into Solver prompts—so each swings with full conviction on a fair playing field.
 
-Done when the pool holds 20 candidates, each tagged with its move, plus the default.
+Solver rules:
 
-## 3. Pick blind
+- **Hold strong opinions; be somewhat delusional until proven wrong.** Refuse to pre-surrender to "realistic", "standard practice", or safe middle-ground compromises. Assume the radical, 10x cleaner version can work and push it all the way to reality; let only hard physics or the blind trial prove it wrong, never self-censorship.
+- **Stake everything on one sharp shot.** Generate and discard clichés privately; return only your single sharpest, complete solution at the deliverable size the user asked for. Zero option menus, zero "it depends" hedging.
+- **Trace to the raw metal, in plain words.** Commit to an explicit **mechanism** (concrete architecture, code, DDL, math, exact wording, or worked user flow at real fidelity) explained simply—treat any reach for jargon or abstract praise as a hidden gap in understanding—and cut every sentence that doesn't change a decision or carry the deliverable (aim for under ~900 words unless working code or a long artifact strictly demands more).
+- **Design for structure, move 2, and asymmetry.** Change the default path or incentive rule rather than relying on willpower or policies. Trace how other actors (users, competitors, adversaries) react on move 2 and what feedback loop compounds. Cap ruin/downside while preserving convex upside.
+- **Pass the habitat test.** Check your artifact where it will actually live (the CLI invocation, the 3am ops path, the exact sentence spoken aloud to a skeptical peer) and cut anything clunky or artificial.
+- **Challenge broken premises.** If Bedrock exposes a false premise or false trade-off in the original request, break it cleanly and name the premise shift plainly.
+- **Name what breaks it.** State naturally the concrete ceiling, trade-off, or observation that would prove your bet wrong.
 
-1. Number the pool in a shuffled order, with the default among the candidates, and strip the tags. Keep the key from number to move, or to the default, to yourself.
-2. In one message, start 2 judges. Each gets the Brief, the Taste and the numbered pool, and nothing about where any candidate came from. Each judge gives every candidate one whole score from 1 (least) to 5 (best) against the Taste, with one line of reason, ranks its top 3 in order, and lists the candidates that are the same idea in another form.
-3. Where the 2 scores for a candidate differ by 2 or more, start a third judge on those candidates and take the median of the 3.
-4. Keep 3 **picks**: the highest mean score first, with a tie broken by the judges' ranks, then each next highest that is not the same idea as a pick. A different idea at a lower score is a stepping stone: the next round can grow the best version out of it.
+Done when you hold 3 complete working-size answers: Baseline, Solver A, and Solver B.
 
-Done when every candidate has its scores and the 3 picks are 3 different ideas.
+## Step 3: Blind trial (Wave 2 — 1 subagent)
 
-## 4. Redraft
+1. Shuffle `[Baseline, Solver A, Solver B]` under neutral labels (`Candidate 1`, `Candidate 2`, `Candidate 3`). Pass all 3 candidates **verbatim**—strip only Move tags, skill labels, or telltale section headers so formatting cannot reveal the Baseline, and never condense or paraphrase candidates in your own words (rewriting leaks your bias into the trial). Keep the mapping key to yourself.
+2. Start **1 fresh subagent** with [PROSECUTOR.md](PROSECUTOR.md), **Bedrock**, **Kill-tests**, and the 3 unlabeled candidates, instructing it not to invoke skills or spawn subagents. Do not pass Dogma, Moves, or your own commentary.
 
-1. For each pick, start one redrafter. It gets the Brief, the pick and the judges' reasons for it. It makes the next version with one change. It may instead throw the draft out and redo it from the same idea, or change the Brief slightly when that makes the work matter more. It returns the new version, the one change, and its answer to "If this change were already made, would I go back to the old version?" When the answer is yes, it returns the old version.
-2. Run step 3 again on a pool of the picks, their new versions and the default, with 2 new judges and the same Taste.
+Done when the Prosecutor has attacked all 3 candidates and returned a Verdict.
 
-Done when the new judges have scored every version.
+## Step 4: Forge and verify
 
-## 5. Hand it back
+Unmask the key and act on the Verdict:
 
-If the default ranked first in the last round, run steps 2 to 4 once more with the moves not used yet, and say so in the hand-back.
+- **A Solver survived**: fix the Prosecutor's `SHARPEST REMAINING FLAW` (incorporating `STEAL` only if it cleanly resolves that exact flaw without diluting the core bet). Run the **cut test** on every edit: keep changes that sharpen the mechanism or close a real failure mode; reject any edit that sands down the opinion, softens the edge, or adds diplomatic hedging.
+- **The Baseline survived with `MINOR` or `NONE` flaw**: simplicity beat forced cleverness. Tighten any `MINOR` edge, ship the Baseline, and state plainly that the direct answer beat both radical moves.
+- **The Baseline survived with a `BREAKING` flaw — or `NO SURVIVOR`**: run **at most one** recovery pass (2 extra subagents, 6 max total):
+  1. Start **1 Counter-Solver** with an unused Move or the second distant field from Step 1, Bedrock, Crux, and the exact breaking flaw the Prosecutor exposed—instructed to build one opinionated solution that kills that flaw natively.
+  2. Start **1 fresh Prosecutor** with [PROSECUTOR.md](PROSECUTOR.md), Bedrock, Kill-tests, and only `[Baseline, Counter-Solver]` shuffled and unlabeled. Ship whichever survives; if both still carry a `BREAKING` flaw, ship the stronger one with the open flaw stated plainly.
 
-Show:
+When the deliverable contains code, queries, formulas, or claims verifiable in the local environment, verify them directly before handing back.
 
-1. The winner in full.
-2. The other 2 picks, with one line each on how they differ from the winner.
-3. The default in full, and its rank in the last round.
-4. A table of the last round: each candidate, its move, and its scores.
-5. Each change to the Brief that a redrafter made.
+Done when the final answer clears every Kill-test, closes the sharpest named flaw without losing its edge, and carries no unchecked claim a local tool could test.
 
-End with this line: "Pick one, or tell me what all three get wrong, and I will run another round with that in the Taste."
+## Step 5: Deliver
+
+Show, in order:
+
+1. **The answer** — the finished deliverable in full, ready to use or ship.
+2. **The crux** — 3 tight lines: what dogma was cut, the core mechanism, and the #1 load-bearing belief it rests on plus the smallest cheap test to prove it right or wrong before committing.
+3. **What the Default would have given you** — the actual Baseline from Wave 1 (in full if concise, or its core approach with verbatim key lines if long) and the exact reason it lost (or won, if simplicity prevailed).
+4. **Trial log** — a compact table (3 rows, or 4 if a recovery pass ran): Candidate (`Baseline`, Inside-out Move, Outside-in distant field, plus Counter-Solver if run), Core bet, and the Prosecutor's verdict and breaking point.
+
+End with: "Prove any assumption wrong, add a constraint I missed, or name what still feels mediocre—and I will put that into the Kill-tests for another pass."
