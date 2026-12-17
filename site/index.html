@@ -78,7 +78,7 @@
     {
       "@type": "SoftwareSourceCode",
       "name": "/leonardo",
-      "description": "Does open-ended work and tries to beat the answer your agent gives by default.",
+      "description": "Solves hard open-ended problems from first principles across any field and tests solutions blind against the default.",
       "codeRepository": "https://github.com/rajnandan1/sharper-skills/tree/main/skills/leonardo"
     },
     {
@@ -213,15 +213,14 @@
         </div>
       </li>
       <li class="skill">
-        <div class="skill-what"><code class="skill-name">/leonardo</code><p>Does open-ended work and tries to beat the answer your agent gives by default.</p><p class="skill-auto">Starts on its own when the task fits.</p><p>A run starts at least 13 subagents and has no spending cap. In 4 test runs on 2026-11-25, a run took 10 to 15 minutes and cost $7.70 to $11.20, while a plain answer cost about $0.40. <a href="https://github.com/rajnandan1/sharper-skills#start-a-skill">Stop it starting on its own</a>.</p></div>
+        <div class="skill-what"><code class="skill-name">/leonardo</code><p>Solves hard open-ended problems from first principles across any field and puts two isolated solutions on blind trial against the default.</p><p class="skill-auto">Starts on its own when the task fits.</p><p>A normal run starts 4 subagents (max 6 on recovery) and has no spending cap. In 4 clean test runs on 2026-12-17, a run took 5.2 to 7.8 minutes and cost $1.44 to $2.04, while a plain answer cost about $0.40. <a href="https://github.com/rajnandan1/sharper-skills#start-a-skill">Stop it starting on its own</a>.</p></div>
         <div class="example">
-          <p class="ex-in">/leonardo a tagline for our database backup CLI</p>
+          <p class="ex-in">/leonardo a name and tagline for our nightly Postgres restore-verification CLI</p>
           <table class="ex-table">
             <tbody>
-              <tr><th scope="row">winner</th><td>Backups that have already been restored.</td></tr>
-              <tr><th scope="row">runner-up</th><td>A backup is only real once you restore it.</td></tr>
-              <tr><th scope="row">runner-up</th><td>Restore drills, every night.</td></tr>
-              <tr><th scope="row">default</th><td>Fast, reliable database backups.</td></tr>
+              <tr><th scope="row">winner</th><td><code>assay</code> — Backups that have already been restored.</td></tr>
+              <tr><th scope="row">crux</th><td>Proof under fire (stolen from metallurgy), not copying bytes.</td></tr>
+              <tr><th scope="row">default</th><td><code>PgBackupVerify</code> — Fast, reliable database backups.</td></tr>
             </tbody>
           </table>
         </div>
@@ -329,7 +328,7 @@
 </main>
 
 <footer class="footer">
-  <p>MIT license. Version 0.13.0. <a href="https://github.com/rajnandan1/sharper-skills">github.com/rajnandan1/sharper-skills</a></p>
+  <p>MIT license. Version 0.14.0. <a href="https://github.com/rajnandan1/sharper-skills">github.com/rajnandan1/sharper-skills</a></p>
 </footer>
 </body>
 </html>
