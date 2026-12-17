@@ -32,7 +32,7 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 
 ## Capabilities and Constraints
 
-- `/higher` rewrites a task to ask for the outcome one level up.
+- `/higher` strips a task's proposed build and rewrites it for the highest concrete outcome the agent can build and prove on `go`.
 - `/deeper` rewrites a task to use the inputs, methods and checks a top professional would use.
 - `/wider` rewrites a task to use the methods of other fields, plus a red team that attacks the result.
 - The three above are prompt lenses: each hands the rewritten prompt back, and the user replies `go` to run it.
@@ -42,7 +42,7 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 - `/leonardo` solves a hard open-ended problem from first principles across any field and tests two isolated solutions (inside-out raw metal and outside-in cross-field transplant) blind against the plain answer under a blind prosecutor. A normal run starts 4 subagents (max 6 on recovery), cost $1.44 to $2.04 across 4 clean Claude Code (`claude-opus-5-5`) test runs on 2026-12-17, and has no spending cap. The agent can start it on its own.
 - `/defend` writes an HTML report on what a session decided and changed, then quizzes the user and grades the answers.
 - Scribe is a mod that runs only in Claude Code, not a skill. It keeps a panel above the prompt with the pull requests and tickets that matter in the session, and the session's decisions and key facts. It sends conversation text, which can hold a key or token, to Haiku once a turn, `/scribe off` turns it off in every session, and mods are an early-access part of Claude Code. Its replay numbers come from the author's own sessions and are not published runs, so the site gives none of them.
-- MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.14.0.
+- MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.15.0.
 - The README is the source of truth for skill descriptions; the site must not contradict it.
 
 ## Brand Commitments
