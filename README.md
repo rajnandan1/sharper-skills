@@ -11,7 +11,7 @@ The repo also holds Scribe, a mod that works only in Claude Code. A mod is code 
 
 The first three skills are prompt lenses. Each lens rewrites your task. It then hands the new prompt back to you. You reply `go` to run it. The lenses come from Felix Rieseberg's post "How to be more ambitious: A tutorial for humans with models".
 
-- `/higher <task>` rewrites a task to ask for the outcome one level up. Two examples are the decision instead of the deck, and "keep the apps crash-free" instead of "fix this crash".
+- `/higher <task>` strips the proposed build out of a task and rewrites it for the highest concrete outcome the agent can build and prove on `go`. It separates terrain facts to keep from proposed artifacts or edits to drop, names the next step up that breaks executability, and checks that completing the original task cleanly still falls short and that a different mechanism can win without it.
 - `/deeper <task>` rewrites a task to use what a top professional in the field would use. That means the rawest inputs, named instruments, and a check outside the model.
 - `/wider <task>` rewrites a task to use the methods of other fields. It also names a red team that attacks the result.
 

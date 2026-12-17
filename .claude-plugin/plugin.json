@@ -1,6 +1,6 @@
 {
   "name": "sharper-skills",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Eight skills: three prompt lenses (higher, deeper, wider), an evidence loop for building and debugging (signal-first-plan, debugging-by-constraints, debug-retro), a first-principles cross-domain problem-solving loop that tests two isolated solutions blind against the plain answer (leonardo), and a report with questions, graded by the agent, that checks you understand what a session decided or changed (defend).",
   "author": {
     "name": "Raj Nandan Sharma",

@@ -4,7 +4,7 @@
 
 ## Skills
 
-- [/higher](https://github.com/rajnandan1/sharper-skills/blob/main/skills/higher/SKILL.md): Rewrites a task to ask for the outcome one level up, such as "keep the apps crash-free" instead of "fix this crash". It hands the new prompt back, and you reply `go` to run it.
+- [/higher](https://github.com/rajnandan1/sharper-skills/blob/main/skills/higher/SKILL.md): Strips a task's proposed build and rewrites it for the highest concrete outcome the agent can build and prove on `go`, keeping terrain facts while checking that completing the original task cleanly still falls short. It hands the new prompt back, and you reply `go` to run it.
 - [/deeper](https://github.com/rajnandan1/sharper-skills/blob/main/skills/deeper/SKILL.md): Rewrites a task to use what a top professional in the field would use: the rawest inputs, named instruments, and a check outside the model.
 - [/wider](https://github.com/rajnandan1/sharper-skills/blob/main/skills/wider/SKILL.md): Rewrites a task to use the methods of other fields, and names a red team that attacks the result.
 - [signal-first-plan](https://github.com/rajnandan1/sharper-skills/blob/main/skills/signal-first-plan/SKILL.md): Runs before you build a feature. It lists every exit the feature's data leaves through, puts a countable signal on each exit, and checks the signals against main. The agent can start it on its own.
