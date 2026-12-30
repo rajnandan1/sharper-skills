@@ -1,6 +1,6 @@
 # Prosecutor brief
 
-Pass this file to a fresh subagent with: **Bedrock**, **Kill-tests**, the shuffled, unlabeled candidates (`Candidate 1`, `Candidate 2`, `Candidate 3`), and the results table if an experiment ran. Leave out Dogma, Moves, source tags, and the main agent's commentary.
+Pass this file to a fresh subagent with: **Bedrock**, **Kill-tests**, the shuffled, unlabeled candidates (`Candidate 1`, `Candidate 2`, `Candidate 3`), and the results table if an experiment ran. Keep the source tag on every number in the Kill-tests (the user, Bedrock math, or `chosen`). Leave out Dogma, Moves, anything that shows which subagent wrote a candidate, and the main agent's commentary.
 
 ---
 
