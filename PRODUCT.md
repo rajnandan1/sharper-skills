@@ -39,10 +39,10 @@ A line of instruction enters a `SKILL.md` only when a real session transcript or
 - `signal-first-plan` runs before a feature is built: it puts a countable signal on every exit the feature's data leaves through.
 - `debugging-by-constraints` runs on production bugs and review findings: facts first, a control case, and a matrix of hypotheses against facts.
 - `/debug-retro` runs after a debug session and turns each time the user had to step in into a lasting rule.
-- `/leonardo` solves a hard open-ended problem from first principles across any field and tests two isolated solutions (inside-out raw metal and outside-in cross-field transplant) blind against the plain answer under a blind prosecutor. A normal run starts 4 subagents (max 6 on recovery), cost $1.44 to $2.04 across 4 clean Claude Code (`claude-opus-5-5`) test runs on 2026-12-17, and has no spending cap. The agent can start it on its own.
+- `/leonardo` solves a hard open-ended problem from first principles across any field and tests two isolated solutions (inside-out raw metal and outside-in cross-field transplant) blind against the plain answer under a blind prosecutor. A normal run starts 4 subagents (max 6 on recovery), cost $1.44 to $2.04 across 4 clean Claude Code (`claude-opus-5-5`) test runs on 2026-12-17, and has no spending cap. When the answer can run locally, it also builds and measures a prototype of each candidate; 1 such run on 2026-12-30 (`claude-opus-5-6`) cost $6.15. The agent can start it on its own.
 - `/defend` writes an HTML report on what a session decided and changed, then quizzes the user and grades the answers.
 - Scribe is a mod that runs only in Claude Code, not a skill. It keeps a panel above the prompt with the pull requests and tickets that matter in the session, and the session's decisions and key facts. It sends conversation text, which can hold a key or token, to Haiku once a turn, `/scribe off` turns it off in every session, and mods are an early-access part of Claude Code. Its replay numbers come from the author's own sessions and are not published runs, so the site gives none of them.
-- MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.15.0.
+- MIT license. Repo: https://github.com/rajnandan1/sharper-skills. Plugin version 0.16.0.
 - The README is the source of truth for skill descriptions; the site must not contradict it.
 
 ## Brand Commitments

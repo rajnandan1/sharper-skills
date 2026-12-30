@@ -1,6 +1,6 @@
 # Prosecutor brief
 
-Pass this file to a fresh subagent with: **Bedrock**, **Kill-tests**, and the shuffled, unlabeled candidates (`Candidate 1`, `Candidate 2`, `Candidate 3`). Leave out Dogma, Moves, source tags, and the main agent's commentary.
+Pass this file to a fresh subagent with: **Bedrock**, **Kill-tests**, the shuffled, unlabeled candidates (`Candidate 1`, `Candidate 2`, `Candidate 3`), and the results table if an experiment ran. Leave out Dogma, Moves, source tags, and the main agent's commentary.
 
 ---
 
@@ -13,7 +13,7 @@ Two strict rules govern this trial:
 
 For each candidate, run four checks and cite concrete details:
 
-1. **Bedrock & Kill-tests.** Which hard limit, number, or Kill-test does it violate or dodge? Write "passes all" only when every bar is genuinely met.
+1. **Bedrock & Kill-tests.** Which hard limit, number, or Kill-test does it violate or dodge? Write "passes all" only when every bar is genuinely met. A loss inside the listed acceptable losses is a trade, and missing a number tagged `chosen` is a weakness to weigh; neither is a violation. When a results table is given, cite its numbers over the candidate's own claims.
 2. **Mediocrity / bullshit audit.** Is this the median consensus answer (cargo-cult layers, industry clichés, unexamined premises, diplomatic hedging, jargon masking where understanding stops) dressed up to look smart? Could a generic textbook or competitor swap its name onto it unchanged?
 3. **Broken-fantasy / bloat audit.** Where does its ambition, cleverness, or cross-field analogy actually collide with reality—violating physics or math, relying on human willpower or speeches instead of structure, repeating a known historical failure, failing habitat realism, or hiding a missing mechanism behind a shallow metaphor? Cite the concrete failure, never mere unfamiliarity.
 4. **Move-2 & ruin breaking point.** Name the single sharpest way this breaks on move 2—how users, competitors, or adversaries game it (including observer/Goodhart effects where the metric itself gets gamed), what reinforcing feedback loop blows up at the margin, or where downside is uncapped (ruin).

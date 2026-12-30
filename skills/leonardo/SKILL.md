@@ -33,15 +33,16 @@ Every field has a consensus answer that sounds competent and fails the real test
 
 When the task refers to local files, code, data, or a real system in this workspace, read the primary evidence first and ground Bedrock in what you observe. Otherwise start straight from the user's request.
 
-Write five tight blocks before launching any subagent:
+Write six tight blocks before launching any subagent:
 
 - **Bedrock**: only the non-negotiable reality—user facts, names, numbers, and hard limits (kept verbatim), primary evidence observed in the workspace, the **solution-free goal** (what the user actually wants achieved, stated without naming any solution), the **minimum floor** (order-of-magnitude math from raw parts and at the **margin**—the outlier, worst 1%, or next 10x step—marked as estimates when inferred), and the real **terrain** (chokepoints, defaults, power, and actual incentives over stated goals). Never invent formatting or length rules here that the user did not state (otherwise the Baseline gets disqualified on secret rules it never saw).
 - **Dogma**: 2 to 4 assumptions baked into the prompt or standard practice that Bedrock does not force. For each, note in one clause *why* it originally survived, *who gains* if it stays unchallenged, and how today's environment broke that fit (Chesterton's fence and evolutionary mismatch), so you demolish drywall without knocking down a load-bearing wall. If the prompt solves the wrong problem, say so here.
-- **Crux & distant mirrors**: one sentence naming the single bottleneck, invariant, or feedback loop in domain-free terms—plus **2 distant fields** that already solved that exact structural problem under harsher constraints (for example: aviation, compilers, video games, cryptography, metallurgy, evolutionary biology, game theory, geopolitics, behavioral economics, epidemiology, finance, historical precedent) and the specific working mechanism each uses.
-- **Kill-tests**: 3 falsifiable pass/fail bars specific to this task that the median answer fails and any worthy answer must clear. Include at least one anti-mediocrity bar ("could a generic competitor or textbook swap its name onto this?") and at least one real-world stress bar (margin load, move-2 counter-reactions, incentive gaming, ruin/downside risk, or habitat realism—how it reads, runs, or sounds out loud where it actually lives).
+- **Crux & distant mirrors**: one sentence naming the single bottleneck, invariant, or feedback loop in domain-free terms—plus **2 distant fields** that already solved that exact structural problem under harsher constraints (for example: aviation, compilers, video games, cryptography, metallurgy, evolutionary biology, game theory, geopolitics, behavioral economics, epidemiology, finance, historical precedent) and the specific working mechanism each uses. Both Solvers build on this one sentence, so measure the bottleneck first when the workspace can show it (profile, query plan, logs, counts; read-only) and cite the reading. When it cannot, mark the Crux `assumed` and write the observation that would prove it wrong.
+- **Kill-tests**: 3 falsifiable pass/fail bars specific to this task that the median answer fails and any worthy answer must clear. Include at least one anti-mediocrity bar ("could a generic competitor or textbook swap its name onto this?") and at least one real-world stress bar (margin load, move-2 counter-reactions, incentive gaming, ruin/downside risk, or habitat realism—how it reads, runs, or sounds out loud where it actually lives). Tag every number in a bar with its source: the user, Bedrock math, or `chosen`. Missing a `chosen` number is a weakness to weigh, never a kill on its own. Under the bars, write the **acceptable losses**: what a worthy answer may give up, and how much ("up to 10% more CPU", "one extra manual step at setup"). A limit the user stated is never an acceptable loss.
 - **Two orthogonal attack angles**:
   - **Solver A (Inside-out — raw metal)**: pick 1 Move from 1–6 below that cuts deepest into the domain's own physics and write a 1-sentence concrete attack angle.
   - **Solver B (Outside-in — cross-field transplant)**: pick the strongest distant field from **Crux & distant mirrors** and write a 1-sentence attack angle instructing Solver B to port that field's working mechanism—not a cosmetic metaphor—into this problem (optionally paired with 1 Move from 1–6).
+- **Prediction**: which candidate you expect to survive the trial (Baseline, Solver A, or Solver B), where you expect each one to break, and what you are least sure of. Commit before any answer exists. This block stays with you; no subagent sees it.
 
 Moves:
 
@@ -52,14 +53,16 @@ Moves:
 5. **Build from the ugliest case**: take the gnarliest edge case, failure mode, or sharpest human moment in the problem, solve that natively as the core primitive, and let normal cases fall out for free.
 6. **Flip the game**: find the single default, incentive rule, or reinforcing feedback loop where one structural change shifts every actor's move-2 behavior automatically—fixing the system instead of lecturing people to behave.
 
-Done when Bedrock states the solution-free goal, real facts, and minimum-floor math at the margin, Dogma separates load-bearing walls from dead habit and names who gains, Crux names at least 2 concrete distant-field mechanisms, and no Kill-test could be pasted unchanged into a different task.
+Done when Bedrock states the solution-free goal, real facts, and minimum-floor math at the margin, Dogma separates load-bearing walls from dead habit and names who gains, Crux is measured or marked `assumed` and names at least 2 concrete distant-field mechanisms, no Kill-test could be pasted unchanged into a different task, at least one acceptable loss is written, and Prediction commits to one survivor.
 
 ## Step 2: Generate apart (Wave 1 — 3 parallel subagents)
 
 Launch all 3 subagents in one parallel turn:
 
 - **Baseline (1 subagent)**: gets only the user's raw task verbatim (plus the same file/repo paths if the task refers to local files), with one procedural line: *"Answer directly in one complete reply; do not invoke any skills or spawn subagents."* Gets nothing from Step 1 and no mention of this skill.
-- **Solver A and Solver B (2 subagents)**: each gets **Bedrock**, the domain-free **Crux** sentence, its **own 1-sentence attack angle** (Solver A gets the Inside-out Move; Solver B gets the Outside-in distant-field transplant), and the Solver rules below **as written**, plus *"Do not invoke any skills or spawn subagents."* Never pass the other Solver, the Baseline, Dogma, the other distant fields, or the Kill-tests—and never smuggle Kill-test checklists into Solver prompts—so each swings with full conviction on a fair playing field.
+- **Solver A and Solver B (2 subagents)**: each gets **Bedrock**, the domain-free **Crux** sentence (with the reading that shows the problem; keep the timing of any fix you tried to yourself), its **own 1-sentence attack angle** (Solver A gets the Inside-out Move; Solver B gets the Outside-in distant-field transplant), and the Solver rules below **as written**, plus *"Do not invoke any skills or spawn subagents."* Never pass the other Solver, the Baseline, Dogma, the other distant fields, or the Kill-tests—and never smuggle Kill-test checklists into Solver prompts—so each swings with full conviction on a fair playing field.
+
+**When the deliverable runs** and you will measure it in Step 3, give each of the 3 its own empty folder (and its own database, if one is used) under a neutral name, and add this line to all 3 prompts: *"Work only in `<folder>`. One quick check that your code runs is enough; leave load tests and benchmarks out."* You measure all 3 yourself, in one setup.
 
 Solver rules:
 
@@ -76,31 +79,40 @@ Done when you hold 3 complete working-size answers: Baseline, Solver A, and Solv
 ## Step 3: Blind trial (Wave 2 — 1 subagent)
 
 1. Shuffle `[Baseline, Solver A, Solver B]` under neutral labels (`Candidate 1`, `Candidate 2`, `Candidate 3`). Pass all 3 candidates **verbatim**—strip only Move tags, skill labels, or telltale section headers so formatting cannot reveal the Baseline, and never condense or paraphrase candidates in your own words (rewriting leaks your bias into the trial). Keep the mapping key to yourself.
-2. Start **1 fresh subagent** with [PROSECUTOR.md](PROSECUTOR.md), **Bedrock**, **Kill-tests**, and the 3 unlabeled candidates, instructing it not to invoke skills or spawn subagents. Do not pass Dogma, Moves, or your own commentary.
+2. **When the deliverable runs** (code, a query, a config, an algorithm) and this environment can run it, follow Part 1 of [EXPERIMENT.md](EXPERIMENT.md) now: prototype all 3 candidates and measure them in one setup before anyone judges them.
+3. Start **1 fresh subagent** with [PROSECUTOR.md](PROSECUTOR.md), **Bedrock**, **Kill-tests** with their acceptable losses, the 3 unlabeled candidates, and the results table if you ran one, instructing it not to invoke skills or spawn subagents. Do not pass Dogma, Moves, or your own commentary.
 
 Done when the Prosecutor has attacked all 3 candidates and returned a Verdict.
 
 ## Step 4: Forge and verify
 
-Unmask the key and act on the Verdict:
+Check the Verdict before you act on it:
+
+1. **Test the claim it turns on.** Find the one claim that would change the Survivor if it were false. Confirm it with a local run, a primary source, or arithmetic from Bedrock. If it is a judgment of taste, let it stand and log it as untested.
+2. **Unmask the key and compare the Verdict with your Prediction.** For each miss, name which was wrong—your model or the Prosecutor—and the evidence. If your model was wrong, correct the Bedrock or Crux line it came from before you forge.
+
+If a check proves the Prosecutor wrong on a point that changes the Survivor, the Verdict is void: add the checked fact to Bedrock, reshuffle the same 3 candidates, and start 1 fresh Prosecutor. This retrial spends the recovery pass; if its Verdict would call for one, ship the stronger candidate with the open flaw stated plainly. Retry once at most, and never after a recovery pass: when a later Verdict fails the same check, let the checked fact decide the winner and log it.
+
+Then act on the Verdict:
 
 - **A Solver survived**: fix the Prosecutor's `SHARPEST REMAINING FLAW` (incorporating `STEAL` only if it cleanly resolves that exact flaw without diluting the core bet). Run the **cut test** on every edit: keep changes that sharpen the mechanism or close a real failure mode; reject any edit that sands down the opinion, softens the edge, or adds diplomatic hedging.
 - **The Baseline survived with `MINOR` or `NONE` flaw**: simplicity beat forced cleverness. Tighten any `MINOR` edge, ship the Baseline, and state plainly that the direct answer beat both radical moves.
 - **The Baseline survived with a `BREAKING` flaw — or `NO SURVIVOR`**: run **at most one** recovery pass (2 extra subagents, 6 max total):
-  1. Start **1 Counter-Solver** with an unused Move or the second distant field from Step 1, Bedrock, Crux, and the exact breaking flaw the Prosecutor exposed—instructed to build one opinionated solution that kills that flaw natively.
-  2. Start **1 fresh Prosecutor** with [PROSECUTOR.md](PROSECUTOR.md), Bedrock, Kill-tests, and only `[Baseline, Counter-Solver]` shuffled and unlabeled. Ship whichever survives; if both still carry a `BREAKING` flaw, ship the stronger one with the open flaw stated plainly.
+  1. **Reset the target.** Name the limit that the trial showed actually binds. If it is not the Crux, rewrite the Crux sentence and replace each Kill-test aimed at the old limit, citing the finding that forced the change. Limits the user stated stay as they are.
+  2. Start **1 Counter-Solver** with an unused Move or the second distant field from Step 1, Bedrock, Crux, and the exact breaking flaw the Prosecutor exposed—instructed to build one opinionated solution that kills that flaw natively.
+  3. Start **1 fresh Prosecutor** with [PROSECUTOR.md](PROSECUTOR.md), Bedrock, Kill-tests, the results table if you ran one, and only `[Baseline, Counter-Solver]` shuffled and unlabeled. Ship whichever survives; if both still carry a `BREAKING` flaw, ship the stronger one with the open flaw stated plainly.
 
-When the deliverable contains code, queries, formulas, or claims verifiable in the local environment, verify them directly before handing back.
+When the deliverable contains code, queries, formulas, or claims verifiable in the local environment, verify them directly before handing back. If you ran Part 1 of [EXPERIMENT.md](EXPERIMENT.md), run Part 2 on the forged answer.
 
-Done when the final answer clears every Kill-test, closes the sharpest named flaw without losing its edge, and carries no unchecked claim a local tool could test.
+Done when the claim the Verdict turns on is confirmed or logged as untested, every Prediction miss has a named cause, and the final answer clears every Kill-test, closes the sharpest named flaw without losing its edge, and carries no unchecked claim a local tool could test.
 
 ## Step 5: Deliver
 
 Show, in order:
 
 1. **The answer** — the finished deliverable in full, ready to use or ship.
-2. **The crux** — 3 tight lines: what dogma was cut, the core mechanism, and the #1 load-bearing belief it rests on plus the smallest cheap test to prove it right or wrong before committing.
+2. **The crux** — 3 tight lines: what dogma was cut, the core mechanism, and the #1 load-bearing belief it rests on (an `assumed` Crux goes here first) plus the smallest cheap test to prove it right or wrong before committing.
 3. **What the Default would have given you** — the actual Baseline from Wave 1 (in full if concise, or its core approach with verbatim key lines if long) and the exact reason it lost (or won, if simplicity prevailed).
-4. **Trial log** — a compact table (3 rows, or 4 if a recovery pass ran): Candidate (`Baseline`, Inside-out Move, Outside-in distant field, plus Counter-Solver if run), Core bet, and the Prosecutor's verdict and breaking point.
+4. **Trial log** — a compact table (3 rows, or 4 if a recovery pass ran): Candidate (`Baseline`, Inside-out Move, Outside-in distant field, plus Counter-Solver if run), Core bet, and the Prosecutor's verdict and breaking point. Under it, one line: the claim the Verdict turned on and how you checked it, then what you predicted and which belief the trial proved wrong. If a `chosen` number decided the Verdict, say so.
 
 End with: "Prove any assumption wrong, add a constraint I missed, or name what still feels mediocre—and I will put that into the Kill-tests for another pass."
