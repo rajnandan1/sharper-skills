@@ -104,7 +104,7 @@ Then act on the Verdict:
 
 When the deliverable contains code, queries, formulas, or claims verifiable in the local environment, verify them directly before handing back. If you ran Part 1 of [EXPERIMENT.md](EXPERIMENT.md), run Part 2 on the forged answer.
 
-Done when the claim the Verdict turns on is confirmed or logged as untested, every Prediction miss has a named cause, and the final answer clears every Kill-test, closes the sharpest named flaw without losing its edge, and carries no unchecked claim a local tool could test.
+Done when the claim the Verdict turns on is confirmed or logged as untested, every Prediction miss has a named cause, the final answer carries no unchecked claim a local tool could test, and it clears every Kill-test and closes the sharpest named flaw without losing its edge. When the recovery pass is spent and a flaw is still open, stating that flaw plainly with the answer meets this last condition.
 
 ## Step 5: Deliver
 
